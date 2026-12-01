@@ -255,6 +255,12 @@
           <span class="hidden sm:inline">Help</span>
         </button>
 
+        <!-- Save / Restore Progress Button -->
+        <button onclick="openSaveRestoreModal()" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/50 text-sky-200 text-xs sm:text-sm font-semibold transition" title="Download a .json Save File or Restore Progress Across Browsers/Cache Clears">
+          <span>💾</span>
+          <span class="hidden md:inline">Save / Restore</span>
+        </button>
+
         <!-- Study Activity & Lookup Report Button -->
         <button onclick="openReportModal()" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/50 text-purple-200 text-xs sm:text-sm font-semibold transition" title="View Activity Summary, Search Missed Items & Copy Report">
           <span>📊</span>
@@ -988,9 +994,9 @@
           </div>
 
           <div class="p-4 rounded-xl bg-[#0F172A] border border-[#334155] space-y-2">
-            <div class="text-xs font-bold uppercase tracking-wider text-[#62D84E]">Step 4 — Build a Mock Exam &amp; Export Your History</div>
+            <div class="text-xs font-bold uppercase tracking-wider text-[#62D84E]">Step 4 — Mock Exams &amp; Saving Progress Across Devices</div>
             <p class="text-sm text-slate-200 leading-relaxed">
-              Switch to <strong>Mock Exam Builder</strong> to pick your question count, timer, and pool (all cards or <em>Needs Review</em> only). Afterward, review your scorecard with one-click Google search buttons on missed questions, and export your history (<code>.csv</code>) or full backup (<code>.json</code>).
+              Switch to <strong>Mock Exam Builder</strong> to run timed drills. Your deck, mastery tags, and streak save automatically in this browser—or click <strong>💾 Save / Restore</strong> anytime to download a <code>.json</code> save file you can reload after clearing browser data or switching devices.
             </p>
           </div>
         </div>
@@ -1013,7 +1019,10 @@
                 ⬇ Export Activity History (.csv)
               </button>
               <button onclick="exportFullBackupJson()" class="px-3.5 py-2 rounded-lg bg-[#1E293B] hover:bg-slate-700 border border-[#334155] text-xs font-semibold text-slate-100 transition">
-                ⬇ Export Full Backup (.json)
+                ⬇ Download Save File (.json)
+              </button>
+              <button onclick="closeHelpModal(); openSaveRestoreModal();" class="px-3.5 py-2 rounded-lg bg-[#1E293B] hover:bg-slate-700 border border-sky-400/50 text-xs font-semibold text-sky-200 transition">
+                📂 Restore Save File (.json)
               </button>
             </div>
           </div>
@@ -1027,7 +1036,7 @@
               <button onclick="copyDiagnosticInfo()" class="px-3.5 py-2 rounded-lg bg-[#1E293B] hover:bg-slate-700 border border-[#334155] text-xs font-semibold text-slate-100 transition">
                 🛠 Copy Diagnostic Info
               </button>
-              <a id="bugReportLink" href="https://github.com/SNow-Bunny-SB/snow-bunny-study-buddy/issues/new"_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-bold transition">
+              <a id="bugReportLink" href="https://github.com/SNow-Bunny-SB/snow-bunny-study-buddy/issues/new" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-bold transition">
                 🐞 Open Bug Report Form
               </a>
             </div>
@@ -1043,6 +1052,63 @@
         <button onclick="closeHelpModal()" class="px-5 py-2 rounded-lg bg-[#62D84E] hover:brightness-110 text-[#032D42] text-xs sm:text-sm font-bold transition">
           Got It
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 5: SAVE & RESTORE PROGRESS (.JSON BACKUP)
+       ========================================================= -->
+  <div id="saveRestoreModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
+    <div class="bg-[#1E293B] border border-[#334155] rounded-2xl shadow-2xl w-full max-w-xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-4 bg-[#032D42] border-b border-[#1E3A5F] flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="text-xl">💾</span>
+          <div>
+            <h3 class="text-base font-bold text-white">Save &amp; Restore Your Study Progress</h3>
+            <p class="text-xs text-[#81B5A1]">Keep your deck, mastery tags &amp; stats safe from browser cache clears</p>
+          </div>
+        </div>
+        <button onclick="closeSaveRestoreModal()" class="p-1.5 rounded-lg text-slate-300 hover:bg-[#0A3D56] hover:text-white transition">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <!-- How Auto-Save Works -->
+        <div class="p-3.5 rounded-xl bg-[#032D42]/50 border border-[#1E3A5F] text-xs text-slate-200 leading-relaxed space-y-1">
+          <div class="font-bold text-[#62D84E]">How Your Progress Is Saved:</div>
+          <p>Everything saves automatically inside <strong>this browser</strong> (<code class="font-mono text-slate-300">localStorage</code>). As long as you return in the same browser (and not Private/Incognito mode), your cards and stats stay right where you left them.</p>
+          <p class="text-slate-300">Before clearing browser site data or switching to another computer/phone, download a <strong>Save File (.json)</strong> below.</p>
+        </div>
+
+        <!-- Step A: Download Save File -->
+        <div class="p-4 rounded-xl bg-[#0F172A] border border-[#334155] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-white">1. Save Progress to Computer</div>
+            <p id="saveSnapshotSummary" class="text-xs text-slate-400 mt-0.5">Includes your loaded deck, Mastered/Review tags, streak, and missed log.</p>
+          </div>
+          <button onclick="exportFullBackupJson()" class="shrink-0 px-4 py-2.5 rounded-xl bg-[#62D84E] hover:brightness-110 text-[#032D42] text-xs font-extrabold transition shadow">
+            ⬇ Download Save (.json)
+          </button>
+        </div>
+
+        <!-- Step B: Restore Save File -->
+        <div class="p-4 rounded-xl bg-[#0F172A] border border-[#334155] space-y-3">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-sky-300">2. Restore From a Previous Save File</div>
+            <p class="text-xs text-slate-400 mt-0.5">Select a <code class="font-mono text-slate-300">SNow_Bunny_*_Backup_*.json</code> file to bring back your deck and study progress.</p>
+          </div>
+
+          <div id="backupDropZone" onclick="document.getElementById('backupFileInput').click()" class="border-2 border-dashed border-[#334155] hover:border-sky-400 bg-[#1E293B]/60 rounded-xl p-5 text-center cursor-pointer transition">
+            <input type="file" id="backupFileInput" accept=".json,application/json" class="hidden" onchange="handleBackupFileSelect(event)" />
+            <div class="text-2xl mb-1.5">📂</div>
+            <p class="text-xs sm:text-sm font-semibold text-white">Click to choose your <span class="text-sky-300">.json save file</span> or drag &amp; drop here</p>
+            <p class="text-[11px] text-slate-400 mt-1">100% local in your browser — nothing is uploaded to any server</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-[#162032] border-t border-[#334155] flex items-center justify-end">
+        <button onclick="closeSaveRestoreModal()" class="px-5 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs sm:text-sm font-semibold text-white transition">Done</button>
       </div>
     </div>
   </div>
@@ -2001,6 +2067,7 @@ Rules: Format Choices separated by " | " like "A. ... | B. ... | C. ... | D. ...
       if (!document.getElementById("csvModal").classList.contains("hidden")) return;
       if (!document.getElementById("reportModal").classList.contains("hidden")) return;
       if (!document.getElementById("helpModal").classList.contains("hidden")) return;
+      if (!document.getElementById("saveRestoreModal").classList.contains("hidden")) return;
 
       if (e.key === "ArrowRight") {
         e.preventDefault();
@@ -3090,6 +3157,100 @@ Rules: Format Choices separated by " | " like "A. ... | B. ... | C. ... | D. ...
       updateHeaderTelemetry();
       openReportModal();
       showToast("Session stats cleared for a fresh study run.", "info");
+    }
+
+    function openSaveRestoreModal() {
+      const masteredCount = Object.values(appState.statuses).filter(s => s === "mastered").length;
+      const reviewCount = Object.values(appState.statuses).filter(s => s === "review").length;
+      const summaryEl = document.getElementById("saveSnapshotSummary");
+      if (summaryEl) {
+        summaryEl.textContent = `Current snapshot: ${appState.questions.length} cards (${masteredCount} Mastered, ${reviewCount} Needs Review, ${appState.streak} streak).`;
+      }
+      const input = document.getElementById("backupFileInput");
+      if (input) input.value = "";
+      document.getElementById("saveRestoreModal").classList.remove("hidden");
+    }
+
+    function closeSaveRestoreModal() {
+      document.getElementById("saveRestoreModal").classList.add("hidden");
+    }
+
+    const backupDropZone = document.getElementById("backupDropZone");
+    if (backupDropZone) {
+      backupDropZone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        backupDropZone.classList.add("border-sky-400", "bg-sky-500/10");
+      });
+      backupDropZone.addEventListener("dragleave", () => {
+        backupDropZone.classList.remove("border-sky-400", "bg-sky-500/10");
+      });
+      backupDropZone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        backupDropZone.classList.remove("border-sky-400", "bg-sky-500/10");
+        const file = e.dataTransfer.files?.[0];
+        if (file) readBackupJsonFile(file);
+      });
+    }
+
+    function handleBackupFileSelect(e) {
+      const file = e.target.files?.[0];
+      if (file) readBackupJsonFile(file);
+    }
+
+    function readBackupJsonFile(file) {
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        try {
+          const parsed = JSON.parse(evt.target.result || "{}");
+          if (!parsed || typeof parsed !== "object" || (!parsed.statuses && !parsed.questions && !parsed.deckSource)) {
+            showToast("That file doesn't look like a valid SNow Bunny Study Buddy save file.", "error");
+            return;
+          }
+
+          if (typeof parsed.exam === "string" && parsed.exam.trim()) {
+            appState.selectedExam = parsed.exam.trim();
+          }
+
+          if (Array.isArray(parsed.questions) && parsed.questions.length > 0) {
+            appState.questions = parsed.questions;
+            appState.deckSource = parsed.deckSource || "custom";
+          } else if (parsed.deckSource === "sample") {
+            appState.questions = [...SAMPLE_STARTER_QUESTIONS];
+            appState.deckSource = "sample";
+          } else if (parsed.deckSource === "empty") {
+            appState.questions = [];
+            appState.deckSource = "empty";
+          }
+
+          appState.statuses = (parsed.statuses && typeof parsed.statuses === "object") ? parsed.statuses : {};
+          appState.streak = typeof parsed.streak === "number" ? parsed.streak : 0;
+          appState.totalAttempts = typeof parsed.totalAttempts === "number" ? parsed.totalAttempts : 0;
+          appState.totalCorrect = typeof parsed.totalCorrect === "number" ? parsed.totalCorrect : 0;
+          appState.missedLog = (parsed.missedLog && typeof parsed.missedLog === "object") ? parsed.missedLog : {};
+          appState.domainStats = (parsed.domainStats && typeof parsed.domainStats === "object") ? parsed.domainStats : {};
+          appState.activityLog = Array.isArray(parsed.activityLog) ? parsed.activityLog : [];
+          appState.lastExamReport = (parsed.lastExamReport && typeof parsed.lastExamReport === "object") ? parsed.lastExamReport : null;
+
+          appState.currentBatch = 0;
+          appState.currentIndex = 0;
+          logStudyActivity("Restore Save", `Restored backup (${appState.questions.length} cards)`);
+          savePersistedState();
+
+          syncExamSelectors();
+          populateDomainFilterOptions();
+          populateBatchSelector();
+          updateHeaderTelemetry();
+          applyFilters();
+          renderExamSetupInfo();
+          closeSaveRestoreModal();
+
+          showToast(`Restored progress (${appState.questions.length} cards & stats)!`, "success");
+        } catch (err) {
+          console.error("Failed to restore backup JSON:", err);
+          showToast("Could not read that .json file. Make sure it is an unmodified save file.", "error");
+        }
+      };
+      reader.readAsText(file);
     }
 
     function openHelpModal(initialTab = "walkthrough") {
