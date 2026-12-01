@@ -69,6 +69,8 @@
     /* 3D Flip Card Engine using CSS Grid overlap so height adapts seamlessly without clipping */
     .flip-perspective {
       perspective: 1600px;
+      position: relative;
+      z-index: 0;
     }
     .flip-card-inner {
       display: grid;
@@ -76,6 +78,7 @@
       transform-style: preserve-3d;
       transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
       position: relative;
+      z-index: 0;
     }
     .flip-card-inner.is-flipped {
       transform: rotateY(180deg);
@@ -132,7 +135,7 @@
   <!-- =========================================================
        UNIFIED NAVIGATION HEADER (Polaris Dark Workspace Style)
        ========================================================= -->
-  <header id="appMainHeader" class="sticky top-0 z-40 bg-[#032D42] border-b border-[#1E3A5F] shadow-lg">
+  <header id="appMainHeader" class="sticky top-0 z-[60] bg-[#032D42] border-b border-[#1E3A5F] shadow-lg">
     <div class="max-w-[1600px] mx-auto px-3 sm:px-5 pt-2.5 pb-2 space-y-2">
       
       <!-- ROW 1: Brand Identity (Left) + Utility Actions (Right) -->
