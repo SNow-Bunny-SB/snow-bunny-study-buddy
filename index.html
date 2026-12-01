@@ -43,11 +43,13 @@
 
   <style>
     /* Base Polaris Dark Workspace Styling */
+    html, body {
+      overflow-x: clip;
+    }
     body {
       background: radial-gradient(circle at top right, #131E32 0%, #0F172A 60%);
       color: #F1F5F9;
       font-family: 'Inter', system-ui, sans-serif;
-      overflow-x: hidden;
     }
 
     /* Custom subtle dark scrollbars */
@@ -135,7 +137,7 @@
   <!-- =========================================================
        UNIFIED NAVIGATION HEADER (Polaris Dark Workspace Style)
        ========================================================= -->
-  <header id="appMainHeader" class="sticky top-0 z-[60] bg-[#032D42] border-b border-[#1E3A5F] shadow-lg">
+  <header id="appMainHeader" class="sticky top-0 z-[80] bg-[#032D42] border-b border-[#1E3A5F] shadow-lg">
     <div class="max-w-[1600px] mx-auto px-3 sm:px-5 pt-2.5 pb-2 space-y-2">
       
       <!-- ROW 1: Brand Identity (Left) + Utility Actions (Right) -->
@@ -278,7 +280,7 @@
             </button>
 
             <!-- Dropdown Popover (Dynamically populated from loaded CSV domains!) -->
-            <div id="studyModulesMenu" class="hidden absolute left-0 mt-2 w-72 sm:w-80 rounded-xl bg-[#1E293B] border border-[#334155] shadow-2xl p-3.5 z-50">
+            <div id="studyModulesMenu" class="hidden absolute left-0 mt-2 w-72 sm:w-80 rounded-xl bg-[#1E293B] border border-[#334155] shadow-2xl p-3.5 z-[90]">
               <div class="flex items-center justify-between pb-2 mb-2.5 border-b border-slate-700/80">
                 <span class="text-xs font-bold uppercase tracking-wider text-[#81B5A1]">Filter Workspace Records</span>
                 <button onclick="resetAllFilters()" class="text-[11px] text-[#62D84E] hover:underline font-medium">Reset Filters</button>
@@ -336,7 +338,7 @@
       <div id="mobileDrawerBackdrop" onclick="toggleMobileDrawer(false)" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-40 lg:hidden"></div>
 
       <!-- LEFT PANEL: Record List Sidebar -->
-      <aside id="recordListSidebar" class="fixed lg:static inset-y-0 left-0 z-30 w-80 max-w-[88vw] lg:w-80 xl:w-96 shrink-0 bg-[#1E293B] border-r lg:border border-[#334155] lg:rounded-2xl shadow-2xl lg:shadow-xl flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 lg:h-[calc(100vh-115px)] lg:sticky lg:top-[84px]">
+      <aside id="recordListSidebar" class="fixed lg:static inset-y-0 left-0 z-10 w-80 max-w-[88vw] lg:w-80 xl:w-96 shrink-0 bg-[#1E293B] border-r lg:border border-[#334155] lg:rounded-2xl shadow-2xl lg:shadow-xl flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 lg:h-[calc(100vh-115px)] lg:sticky lg:top-[84px]">
         
         <!-- Sidebar Header -->
         <div class="p-3.5 border-b border-[#334155] bg-[#162032] lg:rounded-t-2xl">
@@ -738,7 +740,7 @@
         </div>
 
         <!-- Active Exam Right Sidebar: Grid/List Question Navigator -->
-        <aside id="examNavigatorAside" class="relative z-30 w-full lg:w-80 xl:w-96 shrink-0 bg-[#1E293B] border border-[#334155] rounded-2xl shadow-xl flex flex-col lg:h-[calc(100vh-115px)] lg:sticky lg:top-[84px]">
+        <aside id="examNavigatorAside" class="relative z-10 w-full lg:w-80 xl:w-96 shrink-0 bg-[#1E293B] border border-[#334155] rounded-2xl shadow-xl flex flex-col lg:h-[calc(100vh-115px)] lg:sticky lg:top-[84px]">
           <div class="p-3.5 border-b border-[#334155] bg-[#162032] rounded-t-2xl flex items-center justify-between">
             <span class="text-xs font-bold uppercase tracking-wider text-[#81B5A1]">Question Navigator</span>
             <div class="flex items-center bg-[#0F172A] rounded-lg p-0.5 border border-[#334155] text-[11px]">
