@@ -399,6 +399,9 @@
             <button onclick="openCsvModal()" class="px-3 py-1.5 rounded-lg bg-[#62D84E] text-[#032D42] text-xs font-bold hover:brightness-110 transition">
               Load My CSV
             </button>
+            <a href="https://forms.gle/LmgJzPXird1K1B2g9" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/50 text-purple-200 text-xs font-bold transition">
+              📝 Beta Survey
+            </a>
           </div>
         </div>
 
@@ -1080,6 +1083,9 @@
               <a id="bugReportLink" href="https://github.com/SNow-Bunny-SB/snow-bunny-study-buddy/issues/new" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-bold transition">
                 🐞 Open Bug Report Form
               </a>
+              <a id="betaSurveyLink" target="_blank" rel="noopener noreferrer" class="hidden px-3.5 py-2 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/50 text-purple-200 text-xs font-bold transition">
+                📝 Take Beta Survey
+              </a>
             </div>
           </div>
 
@@ -1161,6 +1167,53 @@
        APPLICATION LOGIC (JAVASCRIPT)
        ========================================================= -->
   <script>
+    const CLARITY_PROJECT_ID = "zm32xb32t9"; // Enabled Microsoft Clarity Project ID
+
+    (function initClarityScript() {
+      if (!CLARITY_PROJECT_ID) return;
+      (function(c, l, a, r, i, t, y) {
+        c[a] = c[a] || function() { (c[a].q = c[a].q || []).push(arguments); };
+        t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i;
+        y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+      })(window, document, "clarity", "script", CLARITY_PROJECT_ID);
+    })();
+
+    function trackBunnySignal(tagKey, tagValue) {
+      if (!CLARITY_PROJECT_ID || typeof window.clarity !== "function") return;
+      try {
+        window.clarity("set", String(tagKey), String(tagValue).slice(0, 240));
+      } catch (_) {
+        // Non-blocking telemetry
+      }
+    }
+
+    const SURVEY_URL = "https://forms.gle/LmgJzPXird1K1B2g9"; // Beta survey URL
+
+    function getSurveyUrl() {
+      const raw = String(SURVEY_URL || "").trim();
+      if (!raw) return "";
+      try {
+        const parsed = new URL(raw);
+        if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+          return parsed.href;
+        }
+      } catch (_) {}
+      return "";
+    }
+
+    function applySurveyLinkIfConfigured() {
+      const url = getSurveyUrl();
+      const linkEl = document.getElementById("betaSurveyLink");
+      if (!linkEl) return;
+      if (url) {
+        linkEl.href = url;
+        linkEl.classList.remove("hidden");
+      } else {
+        linkEl.removeAttribute("href");
+        linkEl.classList.add("hidden");
+      }
+    }
+
     const APP_VERSION = "1.1.0-bunny";
     let lastCsvError = "None";
 
@@ -1382,6 +1435,7 @@
       appState.selectedExam = sel?.value || "CSA";
       savePersistedState();
       syncExamSelectors();
+      applySurveyLinkIfConfigured();
       showToast(`Active exam set to ${appState.selectedExam} for exports & lookups`, "info");
     }
 
@@ -1399,6 +1453,7 @@
       const url = `https://www.google.com/search?q=${encodeURIComponent(query)}`;
       window.open(url, "_blank", "noopener,noreferrer");
       logStudyActivity("Web Lookup", `${cardId ? cardId + ": " : ""}${cleaned.slice(0, 80)}`);
+      trackBunnySignal("bunny_lookup", cardId === "Blueprint" ? "blueprint" : "card_topic");
       savePersistedState();
     }
 
@@ -1469,6 +1524,7 @@
       const filename = `SNow_Bunny_${slug}_History_${getDateStamp()}.csv`;
       triggerFileDownload(filename, [header, ...rows].join("\n"), "text/csv;charset=utf-8;");
       showToast(`Exported ${filename}`, "success");
+      trackBunnySignal("bunny_export", "history_csv");
     }
 
     function exportFullBackupJson() {
@@ -1492,6 +1548,7 @@
       const filename = `SNow_Bunny_${slug}_Backup_${getDateStamp()}.json`;
       triggerFileDownload(filename, JSON.stringify(payload, null, 2), "application/json");
       showToast(`Exported ${filename}`, "success");
+      trackBunnySignal("bunny_backup", "exported");
     }
 
     async function copyNoteFormattingPrompt() {
@@ -2002,6 +2059,7 @@ Rules: Format Choices separated by " | " like "A. ... | B. ... | C. ... | D. ...
           feedbackEl.textContent = "✅ Correct! +1 Streak";
           feedbackEl.className = "font-bold text-[#62D84E]";
           logStudyActivity("Flashcard", `${q.id} — Correct`);
+          trackBunnySignal("bunny_card_grade", "correct");
         } else {
           appState.streak = 0;
           appState.statuses[q.id] = "review";
@@ -2016,6 +2074,7 @@ Rules: Format Choices separated by " | " like "A. ... | B. ... | C. ... | D. ...
           feedbackEl.textContent = "🚫 Missed — Auto-Flipping to Teach...";
           feedbackEl.className = "font-bold text-red-400";
           logStudyActivity("Flashcard", `${q.id} — Missed (${q.domain})`);
+          trackBunnySignal("bunny_card_grade", "missed");
         }
       } else {
         feedbackEl.textContent = isExactHit ? "✅ Practice Hit (First-Attempt Stats Preserved)" : "🚫 Practice Miss — Auto-Flipping...";
@@ -2069,7 +2128,14 @@ Rules: Format Choices separated by " | " like "A. ... | B. ... | C. ... | D. ...
 
     function nextCard() {
       if (appState.filteredQuestions.length === 0) return;
+      const reachedEndOfBatch =
+        appState.domainFilter === "ALL" &&
+        appState.statusFilter === "ALL" &&
+        appState.currentIndex === appState.filteredQuestions.length - 1;
       appState.currentIndex = (appState.currentIndex + 1) % appState.filteredQuestions.length;
+      if (reachedEndOfBatch) {
+        trackBunnySignal("bunny_batch_done", `batch_${appState.currentBatch + 1}_of_${appState.filteredQuestions.length}`);
+      }
       resetCurrentCardState();
       renderRecordList();
       renderCurrentFlashcard();
@@ -2252,6 +2318,7 @@ Rules: Format Choices separated by " | " like "A. ... | B. ... | C. ... | D. ...
       document.getElementById("examActiveScreen").classList.remove("hidden");
 
       startExamTimer();
+      trackBunnySignal("bunny_exam_start", `${examQs.length}_qs_${poolVal}`);
       renderExamQuestion();
       renderExamNavigator();
     }
@@ -2538,6 +2605,7 @@ Rules: Format Choices separated by " | " like "A. ... | B. ... | C. ... | D. ...
         missed: examMissed
       };
       logStudyActivity("Mock Exam", `${pct}% (${correct}/${total}) — ${passed ? "PASS" : "FAIL"}`);
+      trackBunnySignal("bunny_exam_submit", `${pct}pct_${passed ? "pass" : "fail"}`);
       savePersistedState();
       renderRecordList();
 
@@ -2920,6 +2988,7 @@ Rules: Format Choices separated by " | " like "A. ... | B. ... | C. ... | D. ...
         appState.currentBatch = 0;
         appState.currentIndex = 0;
         logStudyActivity("CSV Import", `Loaded ${imported.length} questions`);
+        trackBunnySignal("bunny_csv_import", `${imported.length}_cards`);
         savePersistedState();
         closeCsvModal();
         populateDomainFilterOptions();
@@ -3277,6 +3346,7 @@ Rules: Format Choices separated by " | " like "A. ... | B. ... | C. ... | D. ...
           appState.currentBatch = 0;
           appState.currentIndex = 0;
           logStudyActivity("Restore Save", `Restored backup (${appState.questions.length} cards)`);
+          trackBunnySignal("bunny_backup", "restored");
           savePersistedState();
 
           syncExamSelectors();
@@ -3405,6 +3475,8 @@ Rules: Format Choices separated by " | " like "A. ... | B. ... | C. ... | D. ...
     window.addEventListener("DOMContentLoaded", () => {
       loadPersistedState();
       syncExamSelectors();
+      trackBunnySignal("bunny_exam_track", appState.selectedExam);
+      trackBunnySignal("bunny_deck_mode", appState.deckSource);
       populateDomainFilterOptions();
       populateBatchSelector();
       updateHeaderTelemetry();
