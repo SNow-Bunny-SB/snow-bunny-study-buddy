@@ -133,22 +133,22 @@
        UNIFIED NAVIGATION HEADER (Polaris Dark Workspace Style)
        ========================================================= -->
   <header id="appMainHeader" class="sticky top-0 z-40 bg-[#032D42] border-b border-[#1E3A5F] shadow-lg">
-    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 pt-2.5 pb-2 space-y-2">
       
-      <!-- Left: Brand + Exam Track Selector + All / Study Modules Filter Dropdown -->
-      <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap min-w-0">
-        <!-- Mobile Sidebar Toggle (Flashcards Mode) -->
-        <button id="mobileDrawerBtn" onclick="toggleMobileDrawer()" class="lg:hidden p-2 rounded-lg bg-[#0A3D56] hover:bg-[#104E6D] text-slate-200 border border-[#1E3A5F] transition" title="Toggle Record List">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/>
-          </svg>
-        </button>
+      <!-- ROW 1: Brand Identity (Left) + Utility Actions (Right) -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- Brand Mark + Title -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <!-- Mobile Sidebar Toggle (Flashcards Mode) -->
+          <button id="mobileDrawerBtn" onclick="toggleMobileDrawer()" class="lg:hidden shrink-0 p-2 rounded-lg bg-[#0A3D56] hover:bg-[#104E6D] text-slate-200 border border-[#1E3A5F] transition" title="Toggle Record List">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/>
+            </svg>
+          </button>
 
-        <!-- Brand Mark: Constellation Bunny Icon + SNow Bunny Study Buddy -->
-        <div class="flex items-center gap-2.5 select-none">
-          <div class="w-10 h-10 rounded-xl bg-[#071B26] border border-[#62D84E]/45 flex items-center justify-center shadow-inner relative overflow-hidden">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-[#071B26] border border-[#62D84E]/45 flex items-center justify-center shadow-inner relative overflow-hidden">
             <div class="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(192,132,252,0.18),transparent_65%)]"></div>
-            <svg class="w-8 h-8 relative z-10" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <svg class="w-7 h-7 sm:w-8 sm:h-8 relative z-10" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
               <defs>
                 <linearGradient id="bunnyConstellationGrad" x1="12" y1="50" x2="52" y2="14" gradientUnits="userSpaceOnUse">
                   <stop offset="0%" stop-color="#D946EF"/>
@@ -163,29 +163,19 @@
                   </feMerge>
                 </filter>
               </defs>
-              <!-- Outer Wasabi Green Ring -->
               <circle cx="32" cy="32" r="27" stroke="#62D84E" stroke-width="2.4" filter="url(#constellationGlow)"/>
-              <!-- Subtle Latitude/Longitude Coordinate Arcs -->
               <path d="M9 32H55M32 9V55" stroke="#81B5A1" stroke-opacity="0.16" stroke-width="0.9" stroke-dasharray="2 3"/>
-              <!-- Constellation Mesh Lines (Tail -> Body -> Head -> Ears) -->
               <g stroke="url(#bunnyConstellationGrad)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" filter="url(#constellationGlow)">
-                <!-- Tail & Hindquarters -->
                 <polyline points="15,43 17,48 29,48 26,41 17,48"/>
                 <polyline points="17,48 21,34 26,41"/>
                 <polyline points="21,34 32,29 26,41"/>
-                <!-- Chest & Front Leg -->
                 <polyline points="26,41 34,39 39,47"/>
                 <polyline points="32,29 34,39 40,34"/>
-                <!-- Head & Snout -->
                 <polyline points="32,29 36,23 44,27 45,32 40,34 32,29"/>
-                <!-- Left Ear (Purple-Violet) -->
                 <polyline points="36,23 24,15 32,19 36,23"/>
-                <!-- Right Ear (Purple-to-Wasabi Green) -->
                 <polyline points="36,23 33,12 37,22"/>
               </g>
-              <!-- Star / City Coordinate Nodes -->
               <g filter="url(#constellationGlow)">
-                <!-- Neon Purple/Magenta Nodes (Left / Tail / Back / Left Ear) -->
                 <circle cx="15" cy="43" r="1.7" fill="#E879F9"/>
                 <circle cx="17" cy="48" r="1.9" fill="#D946EF"/>
                 <circle cx="29" cy="48" r="1.7" fill="#C084FC"/>
@@ -194,7 +184,6 @@
                 <circle cx="24" cy="15" r="1.8" fill="#E879F9"/>
                 <circle cx="32" cy="19" r="1.5" fill="#C084FC"/>
                 <circle cx="36" cy="23" r="2.0" fill="#D946EF"/>
-                <!-- Wasabi Green Nodes (Front / Head / Right Ear) -->
                 <circle cx="33" cy="12" r="1.8" fill="#62D84E"/>
                 <circle cx="32" cy="29" r="1.7" fill="#86EFAC"/>
                 <circle cx="34" cy="39" r="1.9" fill="#62D84E"/>
@@ -205,121 +194,128 @@
               </g>
             </svg>
           </div>
-          <div class="leading-tight">
+
+          <div class="leading-tight select-none">
             <div class="flex items-center gap-1.5 flex-wrap">
               <span class="font-bold text-sm sm:text-base tracking-tight text-white">SNow Bunny</span>
               <span class="font-semibold text-sm sm:text-base text-[#62D84E]">Study Buddy</span>
-              <span class="hidden 2xl:inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-800/90 text-[#81B5A1] border border-[#1E3A5F]">Community Study Engine</span>
+              <span class="hidden md:inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-800/90 text-[#81B5A1] border border-[#1E3A5F]">Community Study Engine</span>
             </div>
             <div class="text-[11px] text-[#81B5A1] hidden sm:block">Bring-Your-Own-Notes Flashcard &amp; Mock Exam Companion</div>
           </div>
         </div>
 
-        <!-- Active Exam Selector -->
-        <div class="flex items-center gap-1.5 bg-[#07212F] border border-[#1E3A5F] rounded-full px-2.5 py-1">
-          <label for="activeExamSelect" class="text-[10px] font-bold uppercase tracking-wider text-[#81B5A1] hidden md:inline">Exam:</label>
-          <select id="activeExamSelect" onchange="handleExamSelectionChange()" class="bg-transparent text-xs font-bold text-white focus:outline-none cursor-pointer">
-            <option value="CSA" class="bg-[#0F172A] text-white">CSA</option>
-            <option value="CAD" class="bg-[#0F172A] text-white">CAD</option>
-            <option value="CIS-ITSM" class="bg-[#0F172A] text-white">CIS-ITSM</option>
-            <option value="CIS-CSM" class="bg-[#0F172A] text-white">CIS-CSM</option>
-            <option value="CIS-Discovery" class="bg-[#0F172A] text-white">CIS-Discovery</option>
-            <option value="CIS-HR" class="bg-[#0F172A] text-white">CIS-HR</option>
-            <option value="SN-General" class="bg-[#0F172A] text-white">SN-General</option>
-          </select>
-        </div>
+        <!-- Right Utility Actions -->
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+          <!-- Live Streak & Accuracy Pill -->
+          <div class="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-full bg-[#07212F] border border-[#1E3A5F] text-xs font-semibold whitespace-nowrap" title="Current Answer Streak & Session Accuracy">
+            <span class="flex items-center gap-1 text-amber-400">
+              <span>🔥</span>
+              <span id="streakCounter" class="font-mono">0</span>
+            </span>
+            <span class="text-slate-600">|</span>
+            <span id="accuracyDisplay" class="text-[#62D84E] font-mono">0%</span>
+          </div>
 
-        <!-- Unified Nav "All / Study Modules" Dropdown Pill -->
-        <div class="relative" id="studyModulesDropdownContainer">
-          <button id="studyModulesBtn" onclick="toggleStudyModulesMenu(event)" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#0A3D56] hover:bg-[#114D6B] border border-[#235475] text-xs sm:text-sm font-medium text-slate-100 transition">
-            <svg class="w-4 h-4 text-[#62D84E]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
-            </svg>
-            <span id="studyModulesBtnLabel">All / Study Modules</span>
-            <svg class="w-3.5 h-3.5 text-slate-300" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-            </svg>
+          <!-- Help & Walkthrough Button -->
+          <button onclick="openHelpModal('walkthrough')" class="shrink-0 whitespace-nowrap flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#0A3D56] hover:bg-[#114D6B] border border-[#235475] text-slate-100 text-xs sm:text-sm font-semibold transition" title="Walkthrough, CSV Guide, Exports & Bug Reports">
+            <span>?</span>
+            <span class="hidden sm:inline">Help</span>
           </button>
 
-          <!-- Dropdown Popover (Dynamically populated from loaded CSV domains!) -->
-          <div id="studyModulesMenu" class="hidden absolute left-0 mt-2 w-72 sm:w-80 rounded-xl bg-[#1E293B] border border-[#334155] shadow-2xl p-3.5 z-50">
-            <div class="flex items-center justify-between pb-2 mb-2.5 border-b border-slate-700/80">
-              <span class="text-xs font-bold uppercase tracking-wider text-[#81B5A1]">Filter Workspace Records</span>
-              <button onclick="resetAllFilters()" class="text-[11px] text-[#62D84E] hover:underline font-medium">Reset Filters</button>
-            </div>
+          <!-- Save / Restore Progress Button -->
+          <button onclick="openSaveRestoreModal()" class="shrink-0 whitespace-nowrap flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/50 text-sky-200 text-xs sm:text-sm font-semibold transition" title="Download a .json Save File or Restore Progress Across Browsers/Cache Clears">
+            <span>💾</span>
+            <span class="hidden md:inline">Save / Restore</span>
+          </button>
 
-            <div class="space-y-3">
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Topic / Domain</label>
-                <select id="domainFilterSelect" onchange="applyFilters()" class="w-full rounded-lg bg-[#0F172A] border border-[#334155] text-xs text-slate-100 px-2.5 py-2 focus:outline-none focus:border-[#62D84E]">
-                  <option value="ALL">All Topics / Domains</option>
-                </select>
+          <!-- Study Activity & Lookup Report Button -->
+          <button onclick="openReportModal()" class="shrink-0 whitespace-nowrap flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/50 text-purple-200 text-xs sm:text-sm font-semibold transition" title="View Activity Summary, Search Missed Items & Copy Report">
+            <span>📊</span>
+            <span class="hidden md:inline">Activity</span>
+          </button>
+
+          <!-- Import CSV Button -->
+          <button onclick="openCsvModal()" class="shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#62D84E]/15 hover:bg-[#62D84E]/25 border border-[#62D84E]/60 text-[#62D84E] text-xs sm:text-sm font-semibold transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+            </svg>
+            <span>Import CSV</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ROW 2: Study Controls (Exam + Module Filter on Left, Workspace Mode Tabs on Right) -->
+      <div class="pt-2 border-t border-[#1E3A5F]/75 flex flex-wrap items-center justify-between gap-2">
+        <!-- Exam Track + All / Study Modules Filter -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="flex items-center gap-1.5 bg-[#07212F] border border-[#1E3A5F] rounded-full px-3 py-1.5">
+            <label for="activeExamSelect" class="text-[10px] font-bold uppercase tracking-wider text-[#81B5A1]">Exam:</label>
+            <select id="activeExamSelect" onchange="handleExamSelectionChange()" class="bg-transparent text-xs font-bold text-white focus:outline-none cursor-pointer">
+              <option value="CSA" class="bg-[#0F172A] text-white">CSA</option>
+              <option value="CAD" class="bg-[#0F172A] text-white">CAD</option>
+              <option value="CIS-ITSM" class="bg-[#0F172A] text-white">CIS-ITSM</option>
+              <option value="CIS-CSM" class="bg-[#0F172A] text-white">CIS-CSM</option>
+              <option value="CIS-Discovery" class="bg-[#0F172A] text-white">CIS-Discovery</option>
+              <option value="CIS-HR" class="bg-[#0F172A] text-white">CIS-HR</option>
+              <option value="SN-General" class="bg-[#0F172A] text-white">SN-General</option>
+            </select>
+          </div>
+
+          <!-- Unified Nav "All / Study Modules" Dropdown Pill -->
+          <div class="relative" id="studyModulesDropdownContainer">
+            <button id="studyModulesBtn" onclick="toggleStudyModulesMenu(event)" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#0A3D56] hover:bg-[#114D6B] border border-[#235475] text-xs font-medium text-slate-100 transition whitespace-nowrap">
+              <svg class="w-3.5 h-3.5 text-[#62D84E]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+              </svg>
+              <span id="studyModulesBtnLabel">All / Study Modules</span>
+              <svg class="w-3.5 h-3.5 text-slate-300" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+
+            <!-- Dropdown Popover (Dynamically populated from loaded CSV domains!) -->
+            <div id="studyModulesMenu" class="hidden absolute left-0 mt-2 w-72 sm:w-80 rounded-xl bg-[#1E293B] border border-[#334155] shadow-2xl p-3.5 z-50">
+              <div class="flex items-center justify-between pb-2 mb-2.5 border-b border-slate-700/80">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#81B5A1]">Filter Workspace Records</span>
+                <button onclick="resetAllFilters()" class="text-[11px] text-[#62D84E] hover:underline font-medium">Reset Filters</button>
               </div>
 
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Mastery Status</label>
-                <div class="grid grid-cols-2 gap-1.5" id="statusFilterGroup">
-                  <button data-status="ALL" onclick="setStatusFilter('ALL')" class="status-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#62D84E] bg-[#62D84E]/15 text-[#62D84E] transition">All</button>
-                  <button data-status="REVIEW" onclick="setStatusFilter('REVIEW')" class="status-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-700 bg-[#0F172A] text-slate-300 hover:border-slate-500 transition">⚡ Needs Review</button>
-                  <button data-status="MASTERED" onclick="setStatusFilter('MASTERED')" class="status-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-700 bg-[#0F172A] text-slate-300 hover:border-slate-500 transition">✅ Mastered</button>
-                  <button data-status="UNSEEN" onclick="setStatusFilter('UNSEEN')" class="status-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-700 bg-[#0F172A] text-slate-300 hover:border-slate-500 transition">⚪ Unseen</button>
+              <div class="space-y-3">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Topic / Domain</label>
+                  <select id="domainFilterSelect" onchange="applyFilters()" class="w-full rounded-lg bg-[#0F172A] border border-[#334155] text-xs text-slate-100 px-2.5 py-2 focus:outline-none focus:border-[#62D84E]">
+                    <option value="ALL">All Topics / Domains</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Mastery Status</label>
+                  <div class="grid grid-cols-2 gap-1.5" id="statusFilterGroup">
+                    <button data-status="ALL" onclick="setStatusFilter('ALL')" class="status-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#62D84E] bg-[#62D84E]/15 text-[#62D84E] transition">All</button>
+                    <button data-status="REVIEW" onclick="setStatusFilter('REVIEW')" class="status-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-700 bg-[#0F172A] text-slate-300 hover:border-slate-500 transition">⚡ Needs Review</button>
+                    <button data-status="MASTERED" onclick="setStatusFilter('MASTERED')" class="status-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-700 bg-[#0F172A] text-slate-300 hover:border-slate-500 transition">✅ Mastered</button>
+                    <button data-status="UNSEEN" onclick="setStatusFilter('UNSEEN')" class="status-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-700 bg-[#0F172A] text-slate-300 hover:border-slate-500 transition">⚪ Unseen</button>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
+
+        <!-- Workspace Mode Switcher Tabs -->
+        <nav class="flex items-center bg-[#07212F] p-1 rounded-xl border border-[#1E3A5F] w-full sm:w-auto justify-center">
+          <button id="tabFlashcards" onclick="switchMode('flashcards')" class="flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 bg-[#62D84E] text-[#032D42] shadow whitespace-nowrap">
+            <span>🧠</span>
+            <span>Flashcards <span class="hidden sm:inline">(Batches of 25)</span></span>
+          </button>
+          <button id="tabExam" onclick="switchMode('exam')" class="flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 text-slate-300 hover:text-white whitespace-nowrap">
+            <span>🎯</span>
+            <span>Mock Exam Builder</span>
+          </button>
+        </nav>
       </div>
 
-      <!-- Center: Workspace Mode Switcher Tabs -->
-      <nav class="flex items-center shrink-0 bg-[#07212F] p-1 rounded-xl border border-[#1E3A5F] order-3 xl:order-2 w-full sm:w-auto justify-center whitespace-nowrap">
-        <button id="tabFlashcards" onclick="switchMode('flashcards')" class="flex-1 sm:flex-none shrink-0 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-[#62D84E] text-[#032D42] shadow whitespace-nowrap">
-          <span>🧠</span>
-          <span>Flashcards <span class="hidden 2xl:inline">(Batches of 25)</span></span>
-        </button>
-        <button id="tabExam" onclick="switchMode('exam')" class="flex-1 sm:flex-none shrink-0 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-slate-300 hover:text-white whitespace-nowrap">
-          <span>🎯</span>
-          <span>Mock Exam Builder</span>
-        </button>
-      </nav>
-
-      <!-- Right: Live Streak, Help & Walkthrough, Activity Report & Import CSV -->
-      <div class="flex items-center shrink-0 gap-1.5 sm:gap-2 order-2 xl:order-3 flex-wrap whitespace-nowrap">
-        <!-- Live Streak & Accuracy Pill -->
-        <div class="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-full bg-[#07212F] border border-[#1E3A5F] text-xs font-semibold" title="Current Answer Streak & Session Accuracy">
-          <span class="flex items-center gap-1 text-amber-400">
-            <span>🔥</span>
-            <span id="streakCounter" class="font-mono">0</span>
-          </span>
-          <span class="text-slate-600">|</span>
-          <span id="accuracyDisplay" class="text-[#62D84E] font-mono">0%</span>
-        </div>
-
-        <!-- Help & Walkthrough Button -->
-        <button onclick="openHelpModal('walkthrough')" class="shrink-0 whitespace-nowrap flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#0A3D56] hover:bg-[#114D6B] border border-[#235475] text-slate-100 text-xs sm:text-sm font-semibold transition" title="Walkthrough, CSV Guide, Exports & Bug Reports">
-          <span>?</span>
-          <span class="hidden sm:inline">Help</span>
-        </button>
-
-        <!-- Save / Restore Progress Button -->
-        <button onclick="openSaveRestoreModal()" class="shrink-0 whitespace-nowrap flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/50 text-sky-200 text-xs sm:text-sm font-semibold transition" title="Download a .json Save File or Restore Progress Across Browsers/Cache Clears">
-          <span>💾</span>
-          <span class="hidden md:inline">Save / Restore</span>
-        </button>
-
-        <!-- Study Activity & Lookup Report Button -->
-        <button onclick="openReportModal()" class="shrink-0 whitespace-nowrap flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/50 text-purple-200 text-xs sm:text-sm font-semibold transition" title="View Activity Summary, Search Missed Items & Copy Report">
-          <span>📊</span>
-          <span class="hidden md:inline">Activity</span>
-        </button>
-
-        <!-- Import CSV Button -->
-        <button onclick="openCsvModal()" class="shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#62D84E]/15 hover:bg-[#62D84E]/25 border border-[#62D84E]/60 text-[#62D84E] text-xs sm:text-sm font-semibold transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
-          </svg>
-          <span>Import CSV</span>
-        </button>
-      </div>
     </div>
   </header>
 
@@ -1577,16 +1573,18 @@ Rules: Format Choices separated by " | " like "A. ... | B. ... | C. ... | D. ...
       const tabFc = document.getElementById("tabFlashcards");
       const tabEx = document.getElementById("tabExam");
 
+      const activeTabCls = "flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 bg-[#62D84E] text-[#032D42] shadow whitespace-nowrap";
+      const inactiveTabCls = "flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 text-slate-300 hover:text-white whitespace-nowrap";
       if (mode === "flashcards") {
         fcView.classList.remove("hidden");
         exView.classList.add("hidden");
-        tabFc.className = "flex-1 lg:flex-none px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-[#62D84E] text-[#032D42] shadow";
-        tabEx.className = "flex-1 lg:flex-none px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-slate-300 hover:text-white";
+        tabFc.className = activeTabCls;
+        tabEx.className = inactiveTabCls;
       } else {
         fcView.classList.add("hidden");
         exView.classList.remove("hidden");
-        tabEx.className = "flex-1 lg:flex-none px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-[#62D84E] text-[#032D42] shadow";
-        tabFc.className = "flex-1 lg:flex-none px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-slate-300 hover:text-white";
+        tabEx.className = activeTabCls;
+        tabFc.className = inactiveTabCls;
         renderExamSetupInfo();
       }
     }
