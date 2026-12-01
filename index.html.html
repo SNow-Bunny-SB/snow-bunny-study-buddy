@@ -1,0 +1,3189 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SNow Bunny Study Buddy — Certification Flashcard & Mock Exam Engine</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            polaris: {
+              bg: '#0F172A',
+              bgAlt: '#131E32',
+              header: '#032D42',
+              headerBorder: '#1E3A5F',
+              card: '#1E293B',
+              cardHover: '#263549',
+              border: '#334155',
+              wasabi: '#62D84E',
+              wasabiMuted: '#81B5A1',
+              danger: '#EF4444',
+              amber: '#F59E0B',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base Polaris Dark Workspace Styling */
+    body {
+      background: radial-gradient(circle at top right, #131E32 0%, #0F172A 60%);
+      color: #F1F5F9;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Custom subtle dark scrollbars */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0F172A;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+
+    /* 3D Flip Card Engine using CSS Grid overlap so height adapts seamlessly without clipping */
+    .flip-perspective {
+      perspective: 1600px;
+    }
+    .flip-card-inner {
+      display: grid;
+      grid-template-columns: 1fr;
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+    }
+    .flip-card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .flip-face {
+      grid-area: 1 / 1;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-face-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Wrong Answer Alert Shake Animation */
+    @keyframes alertShake {
+      0%, 100% { transform: translateX(0); }
+      15% { transform: translateX(-7px); }
+      30% { transform: translateX(6px); }
+      45% { transform: translateX(-5px); }
+      60% { transform: translateX(4px); }
+      75% { transform: translateX(-2px); }
+    }
+    .animate-shake {
+      animation: alertShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    /* Wasabi Green Glow for Correct Hits & Active Status */
+    .wasabi-glow {
+      box-shadow: 0 0 0 1px rgba(98, 216, 78, 0.65), 0 0 20px rgba(98, 216, 78, 0.22);
+    }
+    .status-dot-glow {
+      box-shadow: 0 0 8px #62D84E, 0 0 14px rgba(98, 216, 78, 0.6);
+    }
+
+    /* Trap Warning Banner */
+    .trap-banner {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.14) 0%, rgba(245, 158, 11, 0.10) 100%);
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      border-left: 4px solid #EF4444;
+    }
+
+    /* Toast animation */
+    @keyframes slideInToast {
+      from { opacity: 0; transform: translateY(16px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-enter {
+      animation: slideInToast 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-[#62D84E]/30 selection:text-white">
+
+  <!-- =========================================================
+       UNIFIED NAVIGATION HEADER (Polaris Dark Workspace Style)
+       ========================================================= -->
+  <header class="sticky top-0 z-40 bg-[#032D42] border-b border-[#1E3A5F] shadow-lg">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      
+      <!-- Left: Brand + Exam Track Selector + All / Study Modules Filter Dropdown -->
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <!-- Mobile Sidebar Toggle (Flashcards Mode) -->
+        <button id="mobileDrawerBtn" onclick="toggleMobileDrawer()" class="lg:hidden p-2 rounded-lg bg-[#0A3D56] hover:bg-[#104E6D] text-slate-200 border border-[#1E3A5F] transition" title="Toggle Record List">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/>
+          </svg>
+        </button>
+
+        <!-- Brand Mark: Minimalist Bunny Icon + SNow Bunny Study Buddy -->
+        <div class="flex items-center gap-2.5 select-none">
+          <div class="w-9 h-9 rounded-xl bg-[#07212F] border border-[#62D84E]/45 flex items-center justify-center shadow-inner">
+            <svg class="w-6 h-6" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <!-- Bunny Ears -->
+              <ellipse cx="12.2" cy="8.5" rx="2.3" ry="6.2" transform="rotate(-10 12.2 8.5)" stroke="#62D84E" stroke-width="2" fill="#0A3347"/>
+              <ellipse cx="19.8" cy="8.5" rx="2.3" ry="6.2" transform="rotate(10 19.8 8.5)" stroke="#62D84E" stroke-width="2" fill="#0A3347"/>
+              <ellipse cx="12.4" cy="9" rx="0.9" ry="3.8" transform="rotate(-10 12.4 9)" fill="#81B5A1"/>
+              <ellipse cx="19.6" cy="9" rx="0.9" ry="3.8" transform="rotate(10 19.6 9)" fill="#81B5A1"/>
+              <!-- Bunny Head -->
+              <circle cx="16" cy="19.5" r="7.2" stroke="#62D84E" stroke-width="2.1" fill="#07212F"/>
+              <!-- Eyes & Nose -->
+              <circle cx="13.4" cy="18.8" r="1.2" fill="#F1F5F9"/>
+              <circle cx="18.6" cy="18.8" r="1.2" fill="#F1F5F9"/>
+              <circle cx="16" cy="21.1" r="1.1" fill="#81B5A1"/>
+            </svg>
+          </div>
+          <div class="leading-tight">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="font-bold text-sm sm:text-base tracking-tight text-white">SNow Bunny</span>
+              <span class="font-semibold text-sm sm:text-base text-[#62D84E]">Study Buddy</span>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-800/90 text-[#81B5A1] border border-[#1E3A5F]">Community Study Engine</span>
+            </div>
+            <div class="text-[11px] text-[#81B5A1] hidden sm:block">Bring-Your-Own-Notes Flashcard &amp; Mock Exam Companion</div>
+          </div>
+        </div>
+
+        <!-- Active Exam Selector -->
+        <div class="flex items-center gap-1.5 bg-[#07212F] border border-[#1E3A5F] rounded-full px-2.5 py-1">
+          <label for="activeExamSelect" class="text-[10px] font-bold uppercase tracking-wider text-[#81B5A1] hidden md:inline">Exam:</label>
+          <select id="activeExamSelect" onchange="handleExamSelectionChange()" class="bg-transparent text-xs font-bold text-white focus:outline-none cursor-pointer">
+            <option value="CSA" class="bg-[#0F172A] text-white">CSA</option>
+            <option value="CAD" class="bg-[#0F172A] text-white">CAD</option>
+            <option value="CIS-ITSM" class="bg-[#0F172A] text-white">CIS-ITSM</option>
+            <option value="CIS-CSM" class="bg-[#0F172A] text-white">CIS-CSM</option>
+            <option value="CIS-Discovery" class="bg-[#0F172A] text-white">CIS-Discovery</option>
+            <option value="CIS-HR" class="bg-[#0F172A] text-white">CIS-HR</option>
+            <option value="SN-General" class="bg-[#0F172A] text-white">SN-General</option>
+          </select>
+        </div>
+
+        <!-- Unified Nav "All / Study Modules" Dropdown Pill -->
+        <div class="relative" id="studyModulesDropdownContainer">
+          <button id="studyModulesBtn" onclick="toggleStudyModulesMenu(event)" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#0A3D56] hover:bg-[#114D6B] border border-[#235475] text-xs sm:text-sm font-medium text-slate-100 transition">
+            <svg class="w-4 h-4 text-[#62D84E]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+            <span id="studyModulesBtnLabel">All / Study Modules</span>
+            <svg class="w-3.5 h-3.5 text-slate-300" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </button>
+
+          <!-- Dropdown Popover (Dynamically populated from loaded CSV domains!) -->
+          <div id="studyModulesMenu" class="hidden absolute left-0 mt-2 w-72 sm:w-80 rounded-xl bg-[#1E293B] border border-[#334155] shadow-2xl p-3.5 z-50">
+            <div class="flex items-center justify-between pb-2 mb-2.5 border-b border-slate-700/80">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#81B5A1]">Filter Workspace Records</span>
+              <button onclick="resetAllFilters()" class="text-[11px] text-[#62D84E] hover:underline font-medium">Reset Filters</button>
+            </div>
+
+            <div class="space-y-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Topic / Domain</label>
+                <select id="domainFilterSelect" onchange="applyFilters()" class="w-full rounded-lg bg-[#0F172A] border border-[#334155] text-xs text-slate-100 px-2.5 py-2 focus:outline-none focus:border-[#62D84E]">
+                  <option value="ALL">All Topics / Domains</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Mastery Status</label>
+                <div class="grid grid-cols-2 gap-1.5" id="statusFilterGroup">
+                  <button data-status="ALL" onclick="setStatusFilter('ALL')" class="status-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#62D84E] bg-[#62D84E]/15 text-[#62D84E] transition">All</button>
+                  <button data-status="REVIEW" onclick="setStatusFilter('REVIEW')" class="status-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-700 bg-[#0F172A] text-slate-300 hover:border-slate-500 transition">⚡ Needs Review</button>
+                  <button data-status="MASTERED" onclick="setStatusFilter('MASTERED')" class="status-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-700 bg-[#0F172A] text-slate-300 hover:border-slate-500 transition">✅ Mastered</button>
+                  <button data-status="UNSEEN" onclick="setStatusFilter('UNSEEN')" class="status-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-700 bg-[#0F172A] text-slate-300 hover:border-slate-500 transition">⚪ Unseen</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center: Workspace Mode Switcher Tabs -->
+      <nav class="flex items-center bg-[#07212F] p-1 rounded-xl border border-[#1E3A5F] order-3 lg:order-2 w-full lg:w-auto justify-center">
+        <button id="tabFlashcards" onclick="switchMode('flashcards')" class="flex-1 lg:flex-none px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-[#62D84E] text-[#032D42] shadow">
+          <span>🧠</span>
+          <span>Flashcards <span class="hidden sm:inline">(Batches of 25)</span></span>
+        </button>
+        <button id="tabExam" onclick="switchMode('exam')" class="flex-1 lg:flex-none px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-slate-300 hover:text-white">
+          <span>🎯</span>
+          <span>Mock Exam Builder</span>
+        </button>
+      </nav>
+
+      <!-- Right: Live Streak, Help & Walkthrough, Activity Report & Import CSV -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 order-2 lg:order-3 flex-wrap">
+        <!-- Live Streak & Accuracy Pill -->
+        <div class="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-full bg-[#07212F] border border-[#1E3A5F] text-xs font-semibold" title="Current Answer Streak & Session Accuracy">
+          <span class="flex items-center gap-1 text-amber-400">
+            <span>🔥</span>
+            <span id="streakCounter" class="font-mono">0</span>
+          </span>
+          <span class="text-slate-600">|</span>
+          <span id="accuracyDisplay" class="text-[#62D84E] font-mono">0%</span>
+        </div>
+
+        <!-- Help & Walkthrough Button -->
+        <button onclick="openHelpModal('walkthrough')" class="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#0A3D56] hover:bg-[#114D6B] border border-[#235475] text-slate-100 text-xs sm:text-sm font-semibold transition" title="Walkthrough, CSV Guide, Exports & Bug Reports">
+          <span>?</span>
+          <span class="hidden sm:inline">Help</span>
+        </button>
+
+        <!-- Study Activity & Lookup Report Button -->
+        <button onclick="openReportModal()" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/50 text-purple-200 text-xs sm:text-sm font-semibold transition" title="View Activity Summary, Search Missed Items & Copy Report">
+          <span>📊</span>
+          <span class="hidden md:inline">Activity</span>
+        </button>
+
+        <!-- Import CSV Button -->
+        <button onclick="openCsvModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#62D84E]/15 hover:bg-[#62D84E]/25 border border-[#62D84E]/60 text-[#62D84E] text-xs sm:text-sm font-semibold transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+          </svg>
+          <span>Import CSV</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       MAIN APPLICATION WORKSPACE
+       ========================================================= -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-5 py-4 sm:py-6 flex flex-col">
+
+    <!-- =======================================================
+         VIEW 1: FLASHCARDS MODE (Workspace Layout)
+         ======================================================= -->
+    <section id="flashcardsView" class="flex-1 flex flex-col lg:flex-row gap-5 relative">
+
+      <!-- Mobile Backdrop for Sidebar Drawer -->
+      <div id="mobileDrawerBackdrop" onclick="toggleMobileDrawer(false)" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-40 lg:hidden"></div>
+
+      <!-- LEFT PANEL: Record List Sidebar -->
+      <aside id="recordListSidebar" class="fixed lg:static inset-y-0 left-0 z-50 w-80 max-w-[88vw] lg:w-80 xl:w-96 bg-[#1E293B] border-r lg:border border-[#334155] lg:rounded-2xl shadow-2xl lg:shadow-xl flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 lg:h-[calc(100vh-115px)] lg:sticky lg:top-[84px]">
+        
+        <!-- Sidebar Header -->
+        <div class="p-3.5 border-b border-[#334155] bg-[#162032] lg:rounded-t-2xl">
+          <div class="flex items-center justify-between mb-2.5">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#81B5A1]">Study Deck</span>
+              <span id="totalBankBadge" class="px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-[#0F172A] text-slate-300 border border-[#334155]">0 Qs</span>
+            </div>
+            <button onclick="toggleMobileDrawer(false)" class="lg:hidden p-1 text-slate-400 hover:text-white">✕</button>
+          </div>
+
+          <!-- Batch Selector -->
+          <div class="flex items-center gap-2">
+            <select id="batchSelector" onchange="selectBatch(parseInt(this.value, 10))" class="flex-1 rounded-lg bg-[#0F172A] border border-[#334155] text-xs font-medium text-slate-100 px-2.5 py-2 focus:outline-none focus:border-[#62D84E]">
+              <!-- Populated dynamically -->
+            </select>
+            <button onclick="shuffleCurrentList()" title="Shuffle Current View" class="p-2 rounded-lg bg-[#0F172A] hover:bg-slate-800 border border-[#334155] text-slate-300 hover:text-[#62D84E] transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Mini Progress Bar for Current Batch -->
+          <div class="mt-3">
+            <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+              <span id="batchMasteryText">0 / 3 Mastered</span>
+              <span id="batchReviewText" class="text-amber-400">0 Review</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-[#0F172A] overflow-hidden">
+              <div id="batchMasteryBar" class="h-full bg-[#62D84E] transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Filter Pill Bar -->
+        <div id="activeFilterNotice" class="hidden px-3.5 py-2 bg-[#032D42]/60 border-b border-[#334155] flex items-center justify-between text-xs">
+          <span id="activeFilterText" class="text-[#81B5A1] truncate">Filtered</span>
+          <button onclick="resetAllFilters()" class="text-[#62D84E] hover:underline font-semibold ml-2 shrink-0">Clear</button>
+        </div>
+
+        <!-- Scrollable Record Rows -->
+        <div id="recordListContainer" class="flex-1 overflow-y-auto divide-y divide-slate-700/50 p-1.5 space-y-1">
+          <!-- Populated dynamically -->
+        </div>
+      </aside>
+
+      <!-- MAIN WORKSPACE STAGE: 3D Flip Form Card -->
+      <div class="flex-1 flex flex-col min-w-0">
+
+        <!-- Sample Deck Banner (Shown only while starter template cards are loaded) -->
+        <div id="sampleDeckBanner" class="mb-3.5 p-3.5 rounded-xl bg-[#032D42]/80 border border-[#1E3A5F] flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 text-xs sm:text-sm text-slate-200">
+            <span class="text-lg">👋</span>
+            <span>
+              <strong>Sample Starter Deck Loaded:</strong> Try flipping these 3 demo cards, or click <strong>Import CSV</strong> to load your own study questions for any exam.
+            </span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="openHelpModal('walkthrough')" class="px-3 py-1.5 rounded-lg bg-[#0F172A] hover:bg-slate-800 border border-[#334155] text-xs font-semibold text-[#81B5A1] transition">
+              How It Works
+            </button>
+            <button onclick="openCsvModal()" class="px-3 py-1.5 rounded-lg bg-[#62D84E] text-[#032D42] text-xs font-bold hover:brightness-110 transition">
+              Load My CSV
+            </button>
+          </div>
+        </div>
+
+        <!-- Workspace Sub-Toolbar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+          <div class="flex items-center gap-2 text-xs text-slate-400">
+            <span class="font-semibold text-slate-200" id="cardPositionIndicator">Record 1 of 3</span>
+            <span>•</span>
+            <span class="hidden sm:inline">Shortcuts: <kbd class="px-1.5 py-0.5 rounded bg-[#1E293B] border border-[#334155] font-mono text-[10px] text-slate-300">←</kbd> <kbd class="px-1.5 py-0.5 rounded bg-[#1E293B] border border-[#334155] font-mono text-[10px] text-slate-300">→</kbd> Nav, <kbd class="px-1.5 py-0.5 rounded bg-[#1E293B] border border-[#334155] font-mono text-[10px] text-slate-300">Space</kbd> Flip, <kbd class="px-1.5 py-0.5 rounded bg-[#1E293B] border border-[#334155] font-mono text-[10px] text-slate-300">M</kbd> Mastered</span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="prevCard()" class="px-3 py-1.5 rounded-lg bg-[#1E293B] hover:bg-[#263549] border border-[#334155] text-xs font-semibold text-slate-200 transition flex items-center gap-1">
+              <span>←</span><span>Prev</span>
+            </button>
+            <button onclick="nextCard()" class="px-3 py-1.5 rounded-lg bg-[#1E293B] hover:bg-[#263549] border border-[#334155] text-xs font-semibold text-slate-200 transition flex items-center gap-1">
+              <span>Next</span><span>→</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Empty State (if filters match 0 records or user cleared sample deck) -->
+        <div id="emptyFilterState" class="hidden flex-1 rounded-2xl bg-[#1E293B] border border-[#334155] p-10 text-center flex flex-col items-center justify-center">
+          <div class="text-4xl mb-3">📂</div>
+          <h3 id="emptyStateTitle" class="text-lg font-bold text-white mb-1">No Cards Currently Displayed</h3>
+          <p id="emptyStateDesc" class="text-sm text-slate-400 max-w-md mb-5">Import your study CSV or reset your active filters to start practicing flashcards.</p>
+          <div class="flex flex-wrap items-center justify-center gap-2.5">
+            <button onclick="openCsvModal()" class="px-4 py-2 rounded-xl bg-[#62D84E] text-[#032D42] font-bold text-sm hover:brightness-110 transition">Import Study CSV</button>
+            <button onclick="resetAllFilters()" class="px-4 py-2 rounded-xl bg-[#0F172A] border border-[#334155] text-slate-200 font-semibold text-sm hover:bg-slate-800 transition">Reset Filters</button>
+          </div>
+        </div>
+
+        <!-- 3D FLIP CARD CONTAINER -->
+        <div id="flashcardStage" class="flip-perspective w-full max-w-4xl mx-auto">
+          <div id="flipCardInner" class="flip-card-inner">
+
+            <!-- ================= CARD FRONT ================= -->
+            <div class="flip-face bg-[#1E293B] border border-[#334155] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+              
+              <!-- Form Record Header Strip -->
+              <div class="px-4 sm:px-6 py-3.5 bg-[#032D42]/90 border-b border-[#1E3A5F] flex flex-wrap items-center justify-between gap-2.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span id="frontRecordId" class="font-mono text-sm font-bold px-2.5 py-1 rounded-md bg-[#0F172A] text-[#62D84E] border border-[#62D84E]/40">CARD0001</span>
+                  <span id="frontDomainPill" class="text-xs font-semibold px-2.5 py-1 rounded-full border bg-sky-500/15 text-sky-300 border-sky-500/40">Topic</span>
+                  <span id="frontTypePill" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-slate-200 border border-slate-600">Single Choice</span>
+                </div>
+
+                <!-- Mastered / Needs Review Toggle Controls -->
+                <div class="flex items-center gap-1.5">
+                  <button id="frontReviewBtn" onclick="toggleCardStatus('review')" class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition flex items-center gap-1">
+                    <span>⚡</span><span>Needs Review</span>
+                  </button>
+                  <button id="frontMasteredBtn" onclick="toggleCardStatus('mastered')" class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition flex items-center gap-1">
+                    <span>✅</span><span>Mastered</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Card Front Body -->
+              <div class="p-5 sm:p-7 flex-1 flex flex-col">
+                <div class="text-[11px] uppercase tracking-wider font-semibold text-[#81B5A1] mb-2 flex items-center justify-between">
+                  <span>Question Prompt — Self-Test Before Flipping</span>
+                  <span id="frontGradeFeedback" class="font-bold"></span>
+                </div>
+
+                <h2 id="frontQuestionText" class="text-lg sm:text-xl font-bold text-white leading-snug mb-6">
+                  Loading question...
+                </h2>
+
+                <!-- Clickable Choice Tiles -->
+                <div id="frontChoicesContainer" class="space-y-2.5 flex-1">
+                  <!-- Populated dynamically -->
+                </div>
+
+                <!-- Multi-Select Verify Button (only shown for Choose 2/3/4) -->
+                <div id="multiSelectVerifyWrap" class="hidden mt-5 flex items-center justify-between gap-3 p-3 rounded-xl bg-[#0F172A]/80 border border-[#334155]">
+                  <span id="multiSelectCounter" class="text-xs font-medium text-slate-300">Selected: 0 / 2</span>
+                  <button id="verifyMultiBtn" onclick="verifyMultiSelect()" class="px-4 py-2 rounded-lg bg-[#62D84E] hover:brightness-110 text-[#032D42] font-bold text-xs sm:text-sm transition shadow-md">
+                    Verify Selection
+                  </button>
+                </div>
+              </div>
+
+              <!-- Card Front Footer Bar -->
+              <div class="px-4 sm:px-6 py-3.5 bg-[#162032] border-t border-[#334155] flex flex-wrap items-center justify-between gap-2.5">
+                <button onclick="resetCurrentCardTry()" class="px-3.5 py-2 rounded-xl bg-[#0F172A] hover:bg-slate-800 border border-[#334155] text-xs font-semibold text-slate-300 hover:text-white transition">
+                  ↺ Reset Try
+                </button>
+
+                <button onclick="flipCard()" class="px-5 py-2 rounded-xl bg-[#62D84E] hover:brightness-110 text-[#032D42] text-xs sm:text-sm font-bold shadow-lg transition flex items-center gap-2">
+                  <span>Flip to Answer &amp; Notes</span>
+                  <span>↻</span>
+                </button>
+
+                <div class="flex items-center gap-1.5">
+                  <button onclick="prevCard()" class="px-3 py-2 rounded-xl bg-[#0F172A] hover:bg-slate-800 border border-[#334155] text-xs font-semibold text-slate-200 transition">←</button>
+                  <button onclick="nextCard()" class="px-3 py-2 rounded-xl bg-[#0F172A] hover:bg-slate-800 border border-[#334155] text-xs font-semibold text-slate-200 transition">→</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- ================= CARD BACK ================= -->
+            <div class="flip-face flip-face-back bg-[#1E293B] border border-[#62D84E]/45 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+              
+              <!-- Back Header Strip -->
+              <div class="px-4 sm:px-6 py-3.5 bg-[#032D42] border-b border-[#1E3A5F] flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span id="backRecordId" class="font-mono text-sm font-bold px-2.5 py-1 rounded-md bg-[#0F172A] text-[#62D84E] border border-[#62D84E]/40">CARD0001</span>
+                  <span id="backVerificationBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#62D84E]/15 text-[#62D84E] border border-[#62D84E]/40">Answer Breakdown</span>
+                </div>
+
+                <div class="flex items-center gap-2 flex-wrap">
+                  <a id="cardSourceLinkBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3 py-1.5 rounded-lg bg-[#0F172A] hover:bg-slate-800 border border-sky-400/45 text-xs font-semibold text-sky-300 transition flex items-center gap-1.5" title="Open saved source URL from CSV">
+                    <span>🔗</span>
+                    <span>Saved Source</span>
+                  </a>
+                  <button onclick="searchCurrentCardOnGoogle()" class="px-3 py-1.5 rounded-lg bg-[#0F172A] hover:bg-slate-800 border border-[#62D84E]/45 text-xs font-semibold text-[#62D84E] transition flex items-center gap-1.5" title="Search highlighted text or this card's content on Google">
+                    <span>🔍</span>
+                    <span>Search Card Topic</span>
+                  </button>
+                  <button onclick="flipCard()" class="px-3.5 py-1.5 rounded-lg bg-[#0A3D56] hover:bg-[#114D6B] border border-[#235475] text-xs font-semibold text-slate-100 transition flex items-center gap-1.5">
+                    <span>↺</span>
+                    <span>Flip Back</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Back Body -->
+              <div class="p-5 sm:p-7 flex-1 space-y-5">
+                <!-- Correct Answer Block -->
+                <div class="rounded-xl p-4 sm:p-5 bg-[#62D84E]/10 border border-[#62D84E]/50">
+                  <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#62D84E] mb-2.5">
+                    <span>✅</span>
+                    <span id="backAnswerHeader">Correct Answer</span>
+                  </div>
+                  <div id="backCorrectAnswersList" class="space-y-2">
+                    <!-- Populated dynamically -->
+                  </div>
+                </div>
+
+                <!-- Why It's Right Breakdown -->
+                <div class="rounded-xl p-4 sm:p-5 bg-[#0F172A]/80 border border-[#334155]">
+                  <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#81B5A1] mb-2">
+                    <span>🧠</span>
+                    <span>Why It's Right</span>
+                  </div>
+                  <p id="backExplanationText" class="text-sm sm:text-[15px] text-slate-200 leading-relaxed"></p>
+                </div>
+
+                <!-- What NOT to Choose Warning Banner -->
+                <div class="trap-banner rounded-xl p-4 sm:p-5">
+                  <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-400 mb-1.5">
+                    <span>🚫</span>
+                    <span>What NOT to Choose — Distractor Note</span>
+                  </div>
+                  <p id="backTrapText" class="text-sm sm:text-[15px] text-red-100 leading-relaxed"></p>
+                </div>
+              </div>
+
+              <!-- Back Footer Bar -->
+              <div class="px-4 sm:px-6 py-3.5 bg-[#162032] border-t border-[#334155] flex flex-wrap items-center justify-between gap-2.5">
+                <div class="flex items-center gap-2">
+                  <button id="backMasteredBtn" onclick="toggleCardStatus('mastered')" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5">
+                    <span>Mark Mastered ✅</span>
+                  </button>
+                  <button id="backReviewBtn" onclick="toggleCardStatus('review')" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5">
+                    <span>Flag Needs Review ⚡</span>
+                  </button>
+                </div>
+
+                <button onclick="nextCard()" class="px-4 py-2 rounded-xl bg-[#62D84E] hover:brightness-110 text-[#032D42] text-xs sm:text-sm font-bold transition">
+                  Next Record →
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         VIEW 2: MOCK EXAM MODE (Dynamic for any loaded deck)
+         ======================================================= -->
+    <section id="examView" class="hidden flex-1 flex flex-col">
+
+      <!-- EXAM SUB-VIEW A: Setup / Start Screen -->
+      <div id="examSetupScreen" class="max-w-4xl mx-auto w-full bg-[#1E293B] border border-[#334155] rounded-2xl shadow-2xl overflow-hidden my-auto">
+        <div class="p-6 sm:p-8 bg-[#032D42] border-b border-[#1E3A5F]">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#62D84E]/15 border border-[#62D84E]/40 text-[#62D84E] text-xs font-bold mb-2">
+                🎯 Custom Certification Simulator
+              </span>
+              <h1 id="examSetupHeading" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Mock Exam Builder</h1>
+              <p class="text-sm text-[#81B5A1] mt-1">Builds a randomized timed practice exam straight from your loaded study deck.</p>
+            </div>
+            <div class="text-right hidden sm:block">
+              <div class="text-xs text-slate-400 uppercase font-semibold">Target Pass</div>
+              <div class="text-2xl font-mono font-extrabold text-[#62D84E]">70%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-6 sm:p-8 space-y-6">
+          <!-- Dynamic Question Bank Notice -->
+          <div id="examBankNotice" class="p-4 rounded-xl bg-[#0F172A] border border-amber-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <span class="text-xl mt-0.5">⚡</span>
+              <p id="examBankNoticeText" class="text-sm text-slate-200 leading-relaxed"></p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="lookupExamBlueprintOnGoogle()" class="px-3 py-2 rounded-lg bg-[#1E293B] hover:bg-slate-700 border border-[#334155] text-xs font-semibold text-[#81B5A1] transition">
+                🔍 Check Exam Blueprint
+              </button>
+              <button onclick="openCsvModal()" class="px-3.5 py-2 rounded-lg bg-[#62D84E]/15 hover:bg-[#62D84E]/25 border border-[#62D84E]/50 text-[#62D84E] text-xs font-bold transition">
+                Import CSV
+              </button>
+            </div>
+          </div>
+
+          <!-- Configurable Exam Options (Question Count, Timer, Focus Pool) -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div class="p-3.5 rounded-xl bg-[#0F172A] border border-[#334155]">
+              <label for="examLengthSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Question Count</label>
+              <select id="examLengthSelect" class="w-full rounded-lg bg-[#1E293B] border border-[#334155] text-xs font-semibold text-white px-2.5 py-2 focus:outline-none focus:border-[#62D84E]">
+                <option value="60">Up to 60 Questions (Standard Mainline)</option>
+                <option value="30">Up to 30 Questions (Quick Drill)</option>
+                <option value="15">Up to 15 Questions (Micro / Delta)</option>
+                <option value="ALL">All Loaded Questions</option>
+              </select>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-[#0F172A] border border-[#334155]">
+              <label for="examDurationSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Timer Limit</label>
+              <select id="examDurationSelect" class="w-full rounded-lg bg-[#1E293B] border border-[#334155] text-xs font-semibold text-white px-2.5 py-2 focus:outline-none focus:border-[#62D84E]">
+                <option value="90">90 Minutes (Standard)</option>
+                <option value="45">45 Minutes</option>
+                <option value="30">30 Minutes</option>
+                <option value="0">Untimed Practice</option>
+              </select>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-[#0F172A] border border-[#334155]">
+              <label for="examPoolSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Question Pool</label>
+              <select id="examPoolSelect" class="w-full rounded-lg bg-[#1E293B] border border-[#334155] text-xs font-semibold text-white px-2.5 py-2 focus:outline-none focus:border-[#62D84E]">
+                <option value="ALL">Entire Loaded Deck</option>
+                <option value="REVIEW_ONLY">Needs Review Cards Only</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Dynamic Loaded Topics Breakdown -->
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Topics / Domains in Your Loaded Deck</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" id="examDomainWeightsGrid">
+              <!-- Populated dynamically from loaded CSV topics -->
+            </div>
+          </div>
+
+          <!-- Start CTA -->
+          <div class="pt-2 flex flex-wrap items-center justify-between gap-4 border-t border-slate-700/70">
+            <div class="text-xs text-slate-400 space-y-1">
+              <div>🚩 Features: <strong class="text-slate-200">Question Flagging, Grid/List Navigator &amp; Domain Scorecard</strong></div>
+              <div>🔍 Post-Exam: <strong class="text-slate-200">One-Click Google Source Lookups on Every Missed Question</strong></div>
+            </div>
+            <button id="startExamBtn" onclick="startMockExam()" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-[#62D84E] hover:brightness-110 text-[#032D42] font-extrabold text-sm sm:text-base shadow-lg transition flex items-center justify-center gap-2">
+              <span>🚀</span>
+              <span id="startExamBtnText">Start Mock Exam</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXAM SUB-VIEW B: Active Exam View -->
+      <div id="examActiveScreen" class="hidden flex-1 flex flex-col lg:flex-row gap-5">
+        
+        <!-- Active Exam Left/Main Question Panel -->
+        <div class="flex-1 flex flex-col min-w-0">
+          <!-- Exam Top Telemetry Bar -->
+          <div class="bg-[#1E293B] border border-[#334155] rounded-2xl p-3.5 sm:px-5 mb-4 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+            <div class="flex items-center gap-3">
+              <span id="examProgressLabel" class="font-mono text-sm font-bold text-white">Question 1 of 3</span>
+              <span id="examAnsweredCount" class="text-xs px-2.5 py-1 rounded-full bg-[#0F172A] border border-[#334155] text-[#81B5A1] font-semibold">0 Answered</span>
+            </div>
+
+            <div class="flex items-center gap-2.5">
+              <!-- Timer -->
+              <div id="examTimerBadge" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#0F172A] border border-[#334155] font-mono text-sm font-bold text-[#62D84E]">
+                <span>⏱️</span>
+                <span id="examTimerDisplay">90:00</span>
+              </div>
+              <button id="pauseTimerBtn" onclick="toggleExamTimerPause()" class="px-2.5 py-1.5 rounded-lg bg-[#0F172A] hover:bg-slate-800 border border-[#334155] text-xs font-semibold text-slate-300 transition">
+                Pause
+              </button>
+              <button onclick="openSubmitExamModal()" class="px-4 py-1.5 rounded-lg bg-[#62D84E] hover:brightness-110 text-[#032D42] text-xs sm:text-sm font-bold transition shadow">
+                Submit Exam
+              </button>
+            </div>
+          </div>
+
+          <!-- Active Exam Question Card -->
+          <div class="bg-[#1E293B] border border-[#334155] rounded-2xl shadow-2xl flex-1 flex flex-col overflow-hidden">
+            <div class="px-5 py-3.5 bg-[#032D42]/90 border-b border-[#1E3A5F] flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="examRecordId" class="font-mono text-xs font-bold px-2.5 py-1 rounded bg-[#0F172A] text-[#62D84E] border border-[#62D84E]/40">CARD0001</span>
+                <span id="examDomainPill" class="text-xs font-semibold px-2.5 py-1 rounded-full border bg-sky-500/15 text-sky-300 border-sky-500/40">Topic</span>
+                <span id="examTypePill" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-slate-200 border border-slate-600">Single Choice</span>
+              </div>
+
+              <button id="examFlagBtn" onclick="toggleExamFlag()" class="px-3 py-1 rounded-lg text-xs font-semibold border border-slate-600 bg-[#0F172A] text-slate-300 hover:border-amber-400 hover:text-amber-300 transition flex items-center gap-1.5">
+                <span>🚩</span>
+                <span>Flag for Review</span>
+              </button>
+            </div>
+
+            <div class="p-5 sm:p-7 flex-1 flex flex-col">
+              <h2 id="examQuestionText" class="text-lg sm:text-xl font-bold text-white leading-snug mb-6"></h2>
+              <div id="examChoicesContainer" class="space-y-2.5 flex-1"></div>
+            </div>
+
+            <div class="px-5 py-3.5 bg-[#162032] border-t border-[#334155] flex items-center justify-between gap-2">
+              <button id="examPrevBtn" onclick="examGoTo(examState.currentIndex - 1)" class="px-4 py-2 rounded-xl bg-[#0F172A] hover:bg-slate-800 border border-[#334155] text-xs sm:text-sm font-semibold text-slate-200 transition">
+                ← Previous
+              </button>
+              <button id="examNextBtn" onclick="examGoTo(examState.currentIndex + 1)" class="px-4 py-2 rounded-xl bg-[#62D84E] hover:brightness-110 text-[#032D42] text-xs sm:text-sm font-bold transition">
+                Next Question →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Exam Right Sidebar: Grid/List Question Navigator -->
+        <aside class="w-full lg:w-80 xl:w-96 bg-[#1E293B] border border-[#334155] rounded-2xl shadow-xl flex flex-col lg:h-[calc(100vh-115px)] lg:sticky lg:top-[84px]">
+          <div class="p-3.5 border-b border-[#334155] bg-[#162032] rounded-t-2xl flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#81B5A1]">Question Navigator</span>
+            <div class="flex items-center bg-[#0F172A] rounded-lg p-0.5 border border-[#334155] text-[11px]">
+              <button id="navGridBtn" onclick="setExamNavView('grid')" class="px-2 py-1 rounded-md bg-[#62D84E] text-[#032D42] font-bold transition">Grid</button>
+              <button id="navListBtn" onclick="setExamNavView('list')" class="px-2 py-1 rounded-md text-slate-300 font-semibold transition">List</button>
+            </div>
+          </div>
+
+          <!-- Legend -->
+          <div class="px-3.5 py-2.5 border-b border-[#334155] grid grid-cols-2 gap-1.5 text-[11px] text-slate-300 bg-[#131E32]">
+            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-sky-500"></span> Current</div>
+            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#62D84E]"></span> Answered</div>
+            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400"></span> Flagged</div>
+            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-slate-700 border border-slate-500"></span> Unanswered</div>
+          </div>
+
+          <!-- Navigator Items -->
+          <div id="examNavigatorContainer" class="flex-1 overflow-y-auto p-3.5">
+            <!-- Populated dynamically -->
+          </div>
+        </aside>
+      </div>
+
+      <!-- EXAM SUB-VIEW C: Final Pass/Fail Scorecard -->
+      <div id="examScorecardScreen" class="hidden max-w-5xl mx-auto w-full space-y-6">
+        
+        <!-- Scorecard Banner -->
+        <div class="bg-[#1E293B] border border-[#334155] rounded-2xl shadow-2xl overflow-hidden">
+          <div id="scorecardHeaderBanner" class="p-6 sm:p-8 border-b border-[#334155] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div id="scorecardStatusPill" class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-2">
+                PASS
+              </div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Mock Exam Scorecard</h2>
+              <p id="scorecardSummaryLine" class="text-sm text-slate-300 mt-1"></p>
+            </div>
+            <div class="flex items-center gap-5">
+              <div class="text-center">
+                <div id="scorecardPercent" class="text-4xl sm:text-5xl font-mono font-extrabold">0%</div>
+                <div class="text-xs text-slate-400 font-semibold mt-0.5">Overall Score</div>
+              </div>
+              <div class="h-12 w-px bg-slate-700"></div>
+              <div class="text-sm space-y-1 text-slate-300">
+                <div>Raw: <strong id="scorecardRaw" class="font-mono text-white">0 / 0</strong></div>
+                <div>Time: <strong id="scorecardTime" class="font-mono text-white">00:00</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Domain-by-Domain Performance Breakdown -->
+          <div class="p-6 sm:p-8">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-[#81B5A1]">Topic / Domain Performance Breakdown</h3>
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="openReportModal()" class="px-4 py-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/60 text-purple-200 text-xs font-bold transition flex items-center gap-1.5">
+                  <span>📊</span>
+                  <span>View Activity &amp; Search Report</span>
+                </button>
+                <button onclick="resetToExamSetup()" class="px-4 py-2 rounded-xl bg-[#62D84E] hover:brightness-110 text-[#032D42] text-xs font-bold transition">
+                  New Mock Exam
+                </button>
+                <button onclick="switchMode('flashcards')" class="px-4 py-2 rounded-xl bg-[#0F172A] hover:bg-slate-800 border border-[#334155] text-xs font-semibold text-slate-200 transition">
+                  Back to Flashcards
+                </button>
+              </div>
+            </div>
+
+            <div id="scorecardDomainBars" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Review Questions Section -->
+        <div class="bg-[#1E293B] border border-[#334155] rounded-2xl shadow-xl overflow-hidden">
+          <div class="p-4 sm:px-6 bg-[#162032] border-b border-[#334155] flex flex-wrap items-center justify-between gap-3">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <span>📋</span>
+              <span>Detailed Question Review</span>
+            </h3>
+            <div class="flex items-center gap-1.5 bg-[#0F172A] p-1 rounded-xl border border-[#334155]">
+              <button id="reviewFilterAll" onclick="renderExamReview('all')" class="px-3 py-1 rounded-lg text-xs font-bold bg-[#62D84E] text-[#032D42] transition">All Questions</button>
+              <button id="reviewFilterMissed" onclick="renderExamReview('missed')" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition">Missed Only</button>
+            </div>
+          </div>
+
+          <div id="examReviewList" class="divide-y divide-slate-700/70 p-4 sm:p-6 space-y-5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Subtle Unofficial Disclaimer Footer -->
+  <footer class="border-t border-[#1E3A5F]/60 bg-[#032D42]/40 py-3 px-4 text-center text-[11px] text-slate-400">
+    SNow Bunny Study Buddy — Independent, unofficial study companion. Not affiliated with, endorsed by, or sponsored by ServiceNow, Inc.
+  </footer>
+
+  <!-- =========================================================
+       MODAL 1: BUILT-IN CSV LOADER
+       ========================================================= -->
+  <div id="csvModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
+    <div class="bg-[#1E293B] border border-[#334155] rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-4 bg-[#032D42] border-b border-[#1E3A5F] flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">📥</span>
+          <div>
+            <h3 class="text-base font-bold text-white">Import Study Question CSV</h3>
+            <p class="text-xs text-[#81B5A1]">Load your own study deck or paste formatted practice questions</p>
+          </div>
+        </div>
+        <button onclick="closeCsvModal()" class="p-1.5 rounded-lg text-slate-300 hover:bg-[#0A3D56] hover:text-white transition">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <!-- Drag and Drop Upload Zone -->
+        <div id="csvDropZone" onclick="document.getElementById('csvFileInput').click()" class="border-2 border-dashed border-[#334155] hover:border-[#62D84E] bg-[#0F172A]/70 rounded-xl p-6 text-center cursor-pointer transition">
+          <input type="file" id="csvFileInput" accept=".csv,text/csv" class="hidden" onchange="handleCsvFileSelect(event)" />
+          <div class="text-3xl mb-2">📄</div>
+          <p class="text-sm font-semibold text-white">Click to upload <span class="text-[#62D84E]">.csv file</span> or drag &amp; drop here</p>
+          <p class="text-xs text-slate-400 mt-1">
+            Supports <code class="font-mono text-slate-300">Question_Number,Question,Choices</code> (+ optional <code class="font-mono text-slate-300">Answer,Domain,Explanation,Trap,SourceURL</code>)
+          </p>
+          <p id="selectedFileName" class="text-xs font-mono text-[#62D84E] mt-2 hidden"></p>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="h-px flex-1 bg-slate-700"></div>
+          <span class="text-xs font-semibold text-slate-400 uppercase">Or Paste Raw CSV Text</span>
+          <div class="h-px flex-1 bg-slate-700"></div>
+        </div>
+
+        <textarea id="csvPasteInput" rows="6" placeholder="Question_Number,Exam,Domain,Question,Choices,Answer,Explanation,Trap&#10;1,CSA,Database Management,&quot;Which table is the parent base table for Incident, Problem, and Change?&quot;,&quot;A. cmdb_ci | B. task | C. sys_user | D. incident&quot;,B,&quot;Task [task] is the base table extended by Incident, Problem, and Change.&quot;,&quot;Do not confuse task with cmdb_ci.&quot;" class="w-full rounded-xl bg-[#0F172A] border border-[#334155] text-xs font-mono text-slate-200 p-3 focus:outline-none focus:border-[#62D84E]"></textarea>
+
+        <!-- Content Responsibility & Parser Info -->
+        <div class="p-3 rounded-xl bg-[#032D42]/40 border border-[#1E3A5F] text-xs text-slate-300 space-y-1">
+          <div class="font-semibold text-[#81B5A1]">✨ Built-In CSV Importer Notes:</div>
+          <ul class="list-disc list-inside space-y-0.5 text-slate-300">
+            <li>Also supports separate <code class="font-mono text-slate-200">OptionA, OptionB, OptionC, OptionD</code> columns or pipe-separated <code class="font-mono text-slate-200">Choices</code>.</li>
+            <li>Auto-detects <code class="font-mono">(Choose two/three/four.)</code> multi-select prompts and groups cards into 25-question batches.</li>
+            <li>Your CSV stays 100% local in this browser's <code class="font-mono">localStorage</code>. Only import study materials you created or have permission to use.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-[#162032] border-t border-[#334155] flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <button onclick="downloadExamCsvTemplate()" class="px-3 py-2 rounded-lg bg-[#0F172A] hover:bg-slate-800 border border-[#334155] text-xs font-semibold text-[#81B5A1] transition">
+            ⬇ Blank CSV Template
+          </button>
+          <button onclick="clearLoadedDeckToEmpty()" class="px-3 py-2 rounded-lg bg-[#0F172A] hover:bg-red-500/15 border border-[#334155] hover:border-red-500/50 text-xs font-semibold text-slate-300 hover:text-red-300 transition">
+            Clear Sample Data
+          </button>
+          <button onclick="restoreStarterSamples()" class="px-3 py-2 rounded-lg bg-[#0F172A] hover:bg-slate-800 border border-[#334155] text-xs font-semibold text-slate-300 transition">
+            Load 3 Sample Cards
+          </button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="closeCsvModal()" class="px-4 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold text-white transition">Cancel</button>
+          <button onclick="processCsvImport()" class="px-5 py-2 rounded-lg bg-[#62D84E] hover:brightness-110 text-[#032D42] text-xs sm:text-sm font-bold transition shadow">
+            Import Questions
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 2: SUBMIT EXAM CONFIRMATION (No native confirm())
+       ========================================================= -->
+  <div id="submitExamModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
+    <div class="bg-[#1E293B] border border-[#334155] rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="px-5 py-4 bg-[#032D42] border-b border-[#1E3A5F]">
+        <h3 class="text-base font-bold text-white">Submit Mock Exam?</h3>
+      </div>
+      <div class="p-5 space-y-3">
+        <p id="submitExamSummary" class="text-sm text-slate-200 leading-relaxed"></p>
+        <p class="text-xs text-slate-400">Once submitted, your answers will be graded and your topic-by-topic scorecard will be generated.</p>
+      </div>
+      <div class="px-5 py-3.5 bg-[#162032] border-t border-[#334155] flex items-center justify-end gap-2">
+        <button onclick="closeSubmitExamModal()" class="px-4 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold text-white transition">Keep Working</button>
+        <button onclick="finalizeExamSubmission()" class="px-5 py-2 rounded-lg bg-[#62D84E] hover:brightness-110 text-[#032D42] text-xs sm:text-sm font-bold transition">Grade &amp; View Scorecard</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 3: STUDY ACTIVITY & WEB LOOKUP REPORT
+       ========================================================= -->
+  <div id="reportModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
+    <div class="bg-[#1E293B] border border-[#334155] rounded-2xl shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-4 bg-[#032D42] border-b border-[#1E3A5F] flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="text-xl">📊</span>
+          <div>
+            <h3 class="text-base font-bold text-white">Study Activity &amp; Source Lookup Report</h3>
+            <p class="text-xs text-[#81B5A1]">Look up missed topics on Google, export history, or copy a coaching summary</p>
+          </div>
+        </div>
+        <button onclick="closeReportModal()" class="p-1.5 rounded-lg text-slate-300 hover:bg-[#0A3D56] hover:text-white transition">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <!-- Live Summary Telemetry Tiles -->
+        <div id="reportStatsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Quick Google Search for Missed / Review Topics -->
+        <div id="reportMissedSearchBox" class="p-3.5 rounded-xl bg-[#0F172A] border border-[#334155] space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#81B5A1]">🔍 Quick Web Lookup for Missed / Review Items</span>
+            <span id="reportExamBadge" class="text-[11px] font-mono text-slate-400">Exam: CSA</span>
+          </div>
+          <div id="reportMissedSearchList" class="space-y-1.5 max-h-40 overflow-y-auto">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Screen-Readable Formatted Report Preview -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="reportPreviewTextarea" class="text-[11px] font-bold uppercase tracking-wider text-[#81B5A1]">Formatted Study Summary (Markdown)</label>
+            <span id="reportTimestamp" class="text-[11px] font-mono text-slate-400"></span>
+          </div>
+          <textarea id="reportPreviewTextarea" readonly rows="9" class="w-full rounded-xl bg-[#0F172A] border border-[#334155] text-xs font-mono text-slate-200 p-3.5 leading-relaxed focus:outline-none focus:border-[#62D84E]"></textarea>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-[#162032] border-t border-[#334155] flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2">
+          <button onclick="exportActivityHistoryCsv()" class="px-3 py-2 rounded-lg bg-[#0F172A] hover:bg-slate-800 border border-[#334155] text-xs font-semibold text-[#81B5A1] transition">
+            ⬇ History (.csv)
+          </button>
+          <button id="resetStatsBtn" onclick="handleResetStatsClick()" class="px-3 py-2 rounded-lg bg-[#0F172A] hover:bg-red-500/15 border border-[#334155] hover:border-red-500/50 text-xs font-semibold text-slate-300 hover:text-red-300 transition">
+            Reset Session Stats
+          </button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="closeReportModal()" class="px-4 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold text-white transition">Close</button>
+          <button onclick="copyStudyReport()" class="px-5 py-2 rounded-lg bg-[#62D84E] hover:brightness-110 text-[#032D42] text-xs sm:text-sm font-bold transition shadow flex items-center gap-1.5">
+            <span>📋</span>
+            <span>Copy Report</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 4: HELP, WALKTHROUGH, EXPORTS & BUG REPORTING
+       ========================================================= -->
+  <div id="helpModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
+    <div class="bg-[#1E293B] border border-[#334155] rounded-2xl shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-4 bg-[#032D42] border-b border-[#1E3A5F] flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="text-xl">🧭</span>
+          <div>
+            <h3 class="text-base font-bold text-white">SNow Bunny Study Buddy — Help &amp; Walkthrough</h3>
+            <p class="text-xs text-[#81B5A1]">How flashcards, review tracking, mock exams, exports &amp; bug reports work</p>
+          </div>
+        </div>
+        <button onclick="closeHelpModal()" class="p-1.5 rounded-lg text-slate-300 hover:bg-[#0A3D56] hover:text-white transition">✕</button>
+      </div>
+
+      <!-- Modal Tabs -->
+      <div class="px-5 pt-3 bg-[#162032] border-b border-[#334155] flex items-center gap-2">
+        <button id="helpTabWalkthrough" onclick="switchHelpTab('walkthrough')" class="px-4 py-2 rounded-t-xl text-xs font-bold bg-[#1E293B] text-[#62D84E] border-t border-x border-[#334155]">
+          1. Walkthrough
+        </button>
+        <button id="helpTabFilesBugs" onclick="switchHelpTab('filesbugs')" class="px-4 py-2 rounded-t-xl text-xs font-semibold text-slate-300 hover:text-white">
+          2. Setup, Exports &amp; Bug Reports
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-5">
+        <!-- TAB 1: WALKTHROUGH -->
+        <div id="helpPanelWalkthrough" class="space-y-4">
+          <div class="p-4 rounded-xl bg-[#0F172A] border border-[#334155] space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#62D84E]">Step 1 — Select Your Exam Track</div>
+            <p class="text-sm text-slate-200 leading-relaxed">
+              Pick your exam label (<strong class="text-white" id="helpExamLabel">CSA</strong>, <strong class="text-white">CAD</strong>, <strong class="text-white">CIS-ITSM</strong>, <strong class="text-white">CIS-CSM</strong>, or <strong class="text-white">SN-General</strong>) in the top bar. That label tags your downloaded CSV templates, activity history exports, backups, and one-click Google lookups.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-[#0F172A] border border-[#334155] space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#62D84E]">Step 2 — Import Your Notes &amp; Practice Flashcards</div>
+            <p class="text-sm text-slate-200 leading-relaxed">
+              Click <strong>Import CSV</strong> to upload a <code class="font-mono text-slate-100">.csv</code> file or paste your own study questions. Each row becomes a 3D flip card in 25-question batches: test yourself on the front, flip to see the answer, explanation, and distractor note, or click <strong>Search Card Topic</strong> to verify concepts on Google.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-[#0F172A] border border-[#334155] space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#62D84E]">Step 3 — Track "Needs Review" &amp; Mastery</div>
+            <p class="text-sm text-slate-200 leading-relaxed">
+              Tag cards as <strong>Mastered</strong> or <strong>Needs Review</strong> anytime (missed cards are also logged automatically). Open <strong>All / Study Modules</strong> in the top bar and filter by <code class="font-mono text-amber-300">⚡ Needs Review</code> to focus on weak areas.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-[#0F172A] border border-[#334155] space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#62D84E]">Step 4 — Build a Mock Exam &amp; Export Your History</div>
+            <p class="text-sm text-slate-200 leading-relaxed">
+              Switch to <strong>Mock Exam Builder</strong> to pick your question count, timer, and pool (all cards or <em>Needs Review</em> only). Afterward, review your scorecard with one-click Google search buttons on missed questions, and export your history (<code>.csv</code>) or full backup (<code>.json</code>).
+            </p>
+          </div>
+        </div>
+
+        <!-- TAB 2: SETUP, EXPORTS & BUG REPORTS -->
+        <div id="helpPanelFilesBugs" class="hidden space-y-5">
+          <div class="p-4 rounded-xl bg-[#0F172A] border border-[#334155] space-y-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#81B5A1]">CSV Format &amp; Exam-Named Downloads</div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Everything runs locally in your browser (<code class="font-mono text-slate-200">localStorage</code>) with no server required. Download a blank template pre-tagged for <strong id="helpTemplateExamName" class="text-[#62D84E]">CSA</strong>, copy an AI formatting prompt to turn your own study notes into CSV rows, or export your history/backup:
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="downloadExamCsvTemplate()" class="px-3.5 py-2 rounded-lg bg-[#62D84E] text-[#032D42] text-xs font-bold hover:brightness-110 transition">
+                ⬇ Download Exam CSV Template
+              </button>
+              <button onclick="copyNoteFormattingPrompt()" class="px-3.5 py-2 rounded-lg bg-[#1E293B] hover:bg-slate-700 border border-[#334155] text-xs font-semibold text-slate-100 transition">
+                📋 Copy AI Note-to-CSV Prompt
+              </button>
+              <button onclick="exportActivityHistoryCsv()" class="px-3.5 py-2 rounded-lg bg-[#1E293B] hover:bg-slate-700 border border-[#334155] text-xs font-semibold text-slate-100 transition">
+                ⬇ Export Activity History (.csv)
+              </button>
+              <button onclick="exportFullBackupJson()" class="px-3.5 py-2 rounded-lg bg-[#1E293B] hover:bg-slate-700 border border-[#334155] text-xs font-semibold text-slate-100 transition">
+                ⬇ Export Full Backup (.json)
+              </button>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-[#0F172A] border border-[#334155] space-y-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-amber-400">Report a Malfunction or Bug</div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Hit a CSV import error, timer glitch, or display bug? Copy non-sensitive diagnostics first (version, browser, exam track, and last import error—no study questions or personal info), then open the bug report form (replace <code class="font-mono text-slate-200">https://github.com/</code> on <code class="font-mono text-slate-200">#bugReportLink</code> with your own Issues or Google Form URL before publishing):
+            </p>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button onclick="copyDiagnosticInfo()" class="px-3.5 py-2 rounded-lg bg-[#1E293B] hover:bg-slate-700 border border-[#334155] text-xs font-semibold text-slate-100 transition">
+                🛠 Copy Diagnostic Info
+              </button>
+              <a id="bugReportLink" href="https://github.com/" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-bold transition">
+                🐞 Open Bug Report Form
+              </a>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-[#032D42]/50 border border-[#1E3A5F] text-xs text-slate-300 leading-relaxed">
+            <strong class="text-[#81B5A1]">Disclaimer &amp; Content Notice:</strong> SNow Bunny Study Buddy is an independent study tool and is not affiliated with, endorsed by, or sponsored by ServiceNow, Inc. You are responsible for ensuring you only import study notes or questions you created or are authorized to use.
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-[#162032] border-t border-[#334155] flex items-center justify-end">
+        <button onclick="closeHelpModal()" class="px-5 py-2 rounded-lg bg-[#62D84E] hover:brightness-110 text-[#032D42] text-xs sm:text-sm font-bold transition">
+          Got It
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- =========================================================
+       APPLICATION LOGIC (JAVASCRIPT)
+       ========================================================= -->
+  <script>
+    const APP_VERSION = "1.1.0-bunny";
+    let lastCsvError = "None";
+
+    /*************************************************************************
+     * 1. DYNAMIC TOPIC / DOMAIN BADGE STYLING
+     *************************************************************************/
+    const DOMAIN_BADGE_PALETTE = [
+      "bg-sky-500/15 text-sky-300 border-sky-500/40",
+      "bg-emerald-500/15 text-emerald-300 border-emerald-500/40",
+      "bg-purple-500/15 text-purple-300 border-purple-500/40",
+      "bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/40",
+      "bg-amber-500/15 text-amber-300 border-amber-500/40",
+      "bg-cyan-500/15 text-cyan-300 border-cyan-500/40",
+      "bg-indigo-500/15 text-indigo-300 border-indigo-500/40"
+    ];
+
+    function getDomainBadgeClass(domainName) {
+      const str = String(domainName || "General");
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
+      }
+      return DOMAIN_BADGE_PALETTE[hash % DOMAIN_BADGE_PALETTE.length];
+    }
+
+    /*************************************************************************
+     * 2. ORIGINAL STARTER SAMPLE CARDS (3 Demo Cards — Easy to Clear)
+     *************************************************************************/
+    const SAMPLE_STARTER_QUESTIONS = [
+      {
+        id: "DEMO0001",
+        num: 1,
+        domain: "Database Management",
+        multi: 1,
+        isSample: true,
+        question: "Sample Question: Which base table serves as the parent table extended by Incident, Problem, and Change Request?",
+        choices: [
+          { letter: "A", text: "Configuration Item [cmdb_ci]" },
+          { letter: "B", text: "Task [task]" },
+          { letter: "C", text: "User [sys_user]" },
+          { letter: "D", text: "System Properties [sys_properties]" }
+        ],
+        answer: ["B"],
+        explanation: "The Task [task] table is the core base table extended by Incident, Problem, Change Request, and Catalog Task so they share common workflow fields like State, Priority, and Assigned to.",
+        trap: "Do NOT choose A (cmdb_ci). Configuration Items live in the CMDB hierarchy, whereas ITIL process records extend the Task table.",
+        sourceUrl: ""
+      },
+      {
+        id: "DEMO0002",
+        num: 2,
+        domain: "Client vs. Server Logic",
+        multi: 1,
+        isSample: true,
+        question: "Sample Question: What is the main difference between a UI Policy and a Data Policy?",
+        choices: [
+          { letter: "A", text: "UI Policies enforce rules on the server; Data Policies run only in the browser" },
+          { letter: "B", text: "UI Policies control form behavior in the browser; Data Policies enforce mandatory and read-only rules on the server across forms, lists, imports, and APIs" },
+          { letter: "C", text: "Data Policies can hide fields on forms while UI Policies cannot" },
+          { letter: "D", text: "UI Policies require server-side GlideRecord scripts" }
+        ],
+        answer: ["B"],
+        explanation: "UI Policies run client-side on forms to dynamically make fields mandatory, visible, or read-only. Data Policies run server-side to enforce mandatory and read-only constraints regardless of how data enters the platform.",
+        trap: "Do NOT choose A or C. Data Policies cannot hide fields on a form—visibility is strictly a client-side UI Policy capability.",
+        sourceUrl: ""
+      },
+      {
+        id: "DEMO0003",
+        num: 3,
+        domain: "Access & Security",
+        multi: 2,
+        isSample: true,
+        question: "Sample Question (Multi-Select): When evaluating field-level Access Control (ACL) rules, which two statements are true? (Choose two.)",
+        choices: [
+          { letter: "A", text: "Rules are evaluated from most specific (table.field) to most general (*.field)" },
+          { letter: "B", text: "Rules are evaluated from wildcard (*.*) first down to table.field" },
+          { letter: "C", text: "A user must pass both table-level and field-level ACL checks to access the field" },
+          { letter: "D", text: "Passing a field-level ACL automatically bypasses table-level ACLs" }
+        ],
+        answer: ["A", "C"],
+        explanation: "ACL evaluation proceeds from most specific to most general (table.field -> parent.field -> *.field), and access requires passing both the record/table ACL and the field ACL.",
+        trap: "Do NOT choose B or D. Wildcard rules are fallback checks evaluated last, and table-level security is never bypassed by a field rule.",
+        sourceUrl: ""
+      }
+    ];
+
+    /*************************************************************************
+     * 3. APPLICATION STATE & LOCALSTORAGE PERSISTENCE
+     *************************************************************************/
+    const STORAGE_KEY = "snow_bunny_study_buddy_public_v1";
+
+    const appState = {
+      selectedExam: "CSA",
+      mode: "flashcards", // 'flashcards' | 'exam'
+      questions: [],
+      deckSource: "empty", // 'empty' | 'sample' | 'custom'
+      currentBatch: 0,
+      domainFilter: "ALL",
+      statusFilter: "ALL", // 'ALL' | 'REVIEW' | 'MASTERED' | 'UNSEEN'
+      filteredQuestions: [],
+      currentIndex: 0,
+      isFlipped: false,
+      selectedLetters: [],
+      hasGradedCurrent: false,
+      firstAttemptRecorded: false,
+      // Persisted user stats
+      statuses: {}, // { [id]: 'mastered' | 'review' }
+      streak: 0,
+      totalAttempts: 0,
+      totalCorrect: 0,
+      missedLog: {},      // { [id]: { id, domain, question, userPicked, correctAnswer, timestamp } }
+      domainStats: {},    // { [domain]: { attempts, correct } }
+      activityLog: [],    // [{ timestamp, exam, mode, detail }]
+      lastExamReport: null
+    };
+
+    const examState = {
+      active: false,
+      finished: false,
+      questions: [],
+      answers: {},
+      flags: {},
+      currentIndex: 0,
+      secondsRemaining: 90 * 60,
+      timerPaused: false,
+      timerInterval: null,
+      navView: "grid",
+      startTimeSeconds: 90 * 60,
+      isUntimed: false
+    };
+
+    function loadPersistedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (typeof parsed.selectedExam === "string" && parsed.selectedExam.trim()) {
+          appState.selectedExam = parsed.selectedExam.trim();
+        }
+        if (parsed.deckSource === "empty") {
+          appState.questions = [];
+          appState.deckSource = "empty";
+        } else if (parsed.deckSource === "custom" && Array.isArray(parsed.customQuestions)) {
+          appState.questions = parsed.customQuestions;
+          appState.deckSource = "custom";
+        }
+        if (parsed.statuses && typeof parsed.statuses === "object") appState.statuses = parsed.statuses;
+        if (typeof parsed.streak === "number") appState.streak = parsed.streak;
+        if (typeof parsed.totalAttempts === "number") appState.totalAttempts = parsed.totalAttempts;
+        if (typeof parsed.totalCorrect === "number") appState.totalCorrect = parsed.totalCorrect;
+        if (parsed.missedLog && typeof parsed.missedLog === "object") appState.missedLog = parsed.missedLog;
+        if (parsed.domainStats && typeof parsed.domainStats === "object") appState.domainStats = parsed.domainStats;
+        if (Array.isArray(parsed.activityLog)) appState.activityLog = parsed.activityLog;
+        if (parsed.lastExamReport && typeof parsed.lastExamReport === "object") appState.lastExamReport = parsed.lastExamReport;
+      } catch (err) {
+        console.warn("Could not load persisted SNow Bunny Study Buddy state:", err);
+      }
+    }
+
+    function savePersistedState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          selectedExam: appState.selectedExam,
+          deckSource: appState.deckSource,
+          customQuestions: appState.deckSource === "custom" ? appState.questions : null,
+          statuses: appState.statuses,
+          streak: appState.streak,
+          totalAttempts: appState.totalAttempts,
+          totalCorrect: appState.totalCorrect,
+          missedLog: appState.missedLog,
+          domainStats: appState.domainStats,
+          activityLog: appState.activityLog,
+          lastExamReport: appState.lastExamReport
+        }));
+      } catch (err) {
+        console.warn("Could not save SNow Bunny Study Buddy state:", err);
+      }
+    }
+
+    function logStudyActivity(modeLabel, detailText) {
+      appState.activityLog.unshift({
+        timestamp: new Date().toLocaleString(),
+        exam: appState.selectedExam,
+        mode: modeLabel,
+        detail: detailText
+      });
+      if (appState.activityLog.length > 250) {
+        appState.activityLog.length = 250;
+      }
+    }
+
+    /*************************************************************************
+     * 3B. EXAM LABEL, ONE-CLICK GOOGLE SEARCH & EXAM-NAMED FILE EXPORTS
+     *************************************************************************/
+    function getExamSlug() {
+      return (appState.selectedExam || "SN-General")
+        .trim()
+        .replace(/[^a-zA-Z0-9_-]+/g, "_");
+    }
+
+    function getDateStamp() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function syncExamSelectors() {
+      const sel = document.getElementById("activeExamSelect");
+      if (sel) sel.value = appState.selectedExam;
+      const helpExamLabel = document.getElementById("helpExamLabel");
+      if (helpExamLabel) helpExamLabel.textContent = appState.selectedExam;
+      const helpTemplateExamName = document.getElementById("helpTemplateExamName");
+      if (helpTemplateExamName) helpTemplateExamName.textContent = appState.selectedExam;
+      const reportExamBadge = document.getElementById("reportExamBadge");
+      if (reportExamBadge) reportExamBadge.textContent = `Exam: ${appState.selectedExam}`;
+      const examSetupHeading = document.getElementById("examSetupHeading");
+      if (examSetupHeading) examSetupHeading.textContent = `${appState.selectedExam} Mock Exam Builder`;
+    }
+
+    function handleExamSelectionChange() {
+      const sel = document.getElementById("activeExamSelect");
+      appState.selectedExam = sel?.value || "CSA";
+      savePersistedState();
+      syncExamSelectors();
+      showToast(`Active exam set to ${appState.selectedExam} for exports & lookups`, "info");
+    }
+
+    function openGoogleTopicSearch(topicText, cardId = "") {
+      const cleaned = String(topicText || "")
+        .replace(/^Sample Question[^:]*:\s*/i, "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 140);
+      if (!cleaned) {
+        showToast("Nothing to search on this item.", "warn");
+        return;
+      }
+      const query = `ServiceNow ${appState.selectedExam} ${cleaned}`;
+      const url = `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+      logStudyActivity("Web Lookup", `${cardId ? cardId + ": " : ""}${cleaned.slice(0, 80)}`);
+      savePersistedState();
+    }
+
+    function searchCurrentCardOnGoogle() {
+      const selected = window.getSelection()?.toString().trim();
+      const q = appState.filteredQuestions[appState.currentIndex];
+      if (!q) return;
+      const fallback = `${q.domain || ""} ${q.question || ""}`;
+      openGoogleTopicSearch(selected || fallback, q.id);
+    }
+
+    function lookupExamBlueprintOnGoogle() {
+      openGoogleTopicSearch("exam blueprint domains specification documentation", "Blueprint");
+    }
+
+    function triggerFileDownload(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function csvCell(val) {
+      const str = String(val ?? "");
+      return `"${str.replace(/"/g, '""')}"`;
+    }
+
+    function downloadExamCsvTemplate() {
+      const exam = appState.selectedExam;
+      const slug = getExamSlug();
+      const header = "Question_Number,Exam,Domain,Question,Choices,Answer,Explanation,Trap,SourceURL";
+      const sampleRow = [
+        "1",
+        exam,
+        "Core Concepts",
+        "Sample scenario question written in your own words?",
+        "A. First option | B. Second option | C. Third option | D. Fourth option",
+        "B",
+        "Explain why Choice B is correct.",
+        "Highlight the main distractor trap to avoid.",
+        "https://www.servicenow.com/docs/"
+      ].map(csvCell).join(",");
+
+      triggerFileDownload(
+        `SNow_Bunny_${slug}_Template.csv`,
+        `${header}\n${sampleRow}`,
+        "text/csv;charset=utf-8;"
+      );
+      showToast(`Downloaded SNow_Bunny_${slug}_Template.csv`, "success");
+    }
+
+    function exportActivityHistoryCsv() {
+      const slug = getExamSlug();
+      const header = "Timestamp,Exam,Mode,ActivityDetail";
+      const rows = (appState.activityLog || []).map(item =>
+        [item.timestamp, item.exam || appState.selectedExam, item.mode, item.detail]
+          .map(csvCell)
+          .join(",")
+      );
+
+      if (rows.length === 0) {
+        rows.push([new Date().toLocaleString(), appState.selectedExam, "Session", "No logged activity yet"].map(csvCell).join(","));
+      }
+
+      const filename = `SNow_Bunny_${slug}_History_${getDateStamp()}.csv`;
+      triggerFileDownload(filename, [header, ...rows].join("\n"), "text/csv;charset=utf-8;");
+      showToast(`Exported ${filename}`, "success");
+    }
+
+    function exportFullBackupJson() {
+      const slug = getExamSlug();
+      const payload = {
+        app: "SNow Bunny Study Buddy",
+        version: APP_VERSION,
+        exam: appState.selectedExam,
+        exportedAt: new Date().toISOString(),
+        deckSource: appState.deckSource,
+        statuses: appState.statuses,
+        streak: appState.streak,
+        totalAttempts: appState.totalAttempts,
+        totalCorrect: appState.totalCorrect,
+        missedLog: appState.missedLog,
+        domainStats: appState.domainStats,
+        activityLog: appState.activityLog,
+        lastExamReport: appState.lastExamReport,
+        questions: appState.deckSource === "custom" ? appState.questions : undefined
+      };
+      const filename = `SNow_Bunny_${slug}_Backup_${getDateStamp()}.json`;
+      triggerFileDownload(filename, JSON.stringify(payload, null, 2), "application/json");
+      showToast(`Exported ${filename}`, "success");
+    }
+
+    async function copyNoteFormattingPrompt() {
+      const promptText = `Convert my own study notes into a valid CSV for ${appState.selectedExam} with these exact headers:
+Question_Number,Exam,Domain,Question,Choices,Answer,Explanation,Trap,SourceURL
+Rules: Format Choices separated by " | " like "A. ... | B. ... | C. ... | D. ...", wrap fields containing commas in double quotes, use A/B/C/D for Answer, write a clear Explanation, note common distractors in Trap, and leave SourceURL blank if none.`;
+      try {
+        await navigator.clipboard.writeText(promptText);
+        showToast("Copied AI note-to-CSV prompt to clipboard!", "success");
+      } catch (_) {
+        showToast("Could not copy automatically; check browser clipboard permissions.", "warn");
+      }
+    }
+
+    async function copyDiagnosticInfo() {
+      const diag = [
+        `App: SNow Bunny Study Buddy v${APP_VERSION}`,
+        `Exam Track: ${appState.selectedExam}`,
+        `Deck Source: ${appState.deckSource} (${appState.questions.length} cards)`,
+        `Browser: ${navigator.userAgent}`,
+        `Viewport: ${window.innerWidth}x${window.innerHeight}`,
+        `Last CSV Error: ${lastCsvError}`
+      ].join("\n");
+      try {
+        await navigator.clipboard.writeText(diag);
+        showToast("Copied non-sensitive diagnostic info!", "success");
+      } catch (_) {
+        showToast("Clipboard copy blocked by browser.", "warn");
+      }
+    }
+
+    /*************************************************************************
+     * 4. HEADER & NAVIGATION INTERACTIONS
+     *************************************************************************/
+    function updateHeaderTelemetry() {
+      document.getElementById("streakCounter").textContent = appState.streak;
+      const pct = appState.totalAttempts > 0
+        ? Math.round((appState.totalCorrect / appState.totalAttempts) * 100)
+        : 0;
+      document.getElementById("accuracyDisplay").textContent = `${pct}%`;
+
+      const count = appState.questions.length;
+      const suffix = appState.deckSource === "sample" ? "Sample Qs" : "Qs";
+      document.getElementById("totalBankBadge").textContent = `${count} ${suffix}`;
+
+      const sampleBanner = document.getElementById("sampleDeckBanner");
+      if (sampleBanner) {
+        sampleBanner.classList.toggle("hidden", appState.deckSource !== "sample");
+      }
+    }
+
+    function populateDomainFilterOptions() {
+      const select = document.getElementById("domainFilterSelect");
+      if (!select) return;
+      const prevValue = select.value || "ALL";
+      const uniqueDomains = [...new Set(appState.questions.map(q => q.domain).filter(Boolean))];
+
+      select.innerHTML = `<option value="ALL">All Topics / Domains (${appState.questions.length})</option>`;
+      uniqueDomains.forEach(dom => {
+        const count = appState.questions.filter(q => q.domain === dom).length;
+        const opt = document.createElement("option");
+        opt.value = dom;
+        opt.textContent = `${dom} (${count})`;
+        select.appendChild(opt);
+      });
+
+      if (uniqueDomains.includes(prevValue)) {
+        select.value = prevValue;
+      } else {
+        select.value = "ALL";
+        appState.domainFilter = "ALL";
+      }
+    }
+
+    function switchMode(mode) {
+      appState.mode = mode;
+      const fcView = document.getElementById("flashcardsView");
+      const exView = document.getElementById("examView");
+      const tabFc = document.getElementById("tabFlashcards");
+      const tabEx = document.getElementById("tabExam");
+
+      if (mode === "flashcards") {
+        fcView.classList.remove("hidden");
+        exView.classList.add("hidden");
+        tabFc.className = "flex-1 lg:flex-none px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-[#62D84E] text-[#032D42] shadow";
+        tabEx.className = "flex-1 lg:flex-none px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-slate-300 hover:text-white";
+      } else {
+        fcView.classList.add("hidden");
+        exView.classList.remove("hidden");
+        tabEx.className = "flex-1 lg:flex-none px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-[#62D84E] text-[#032D42] shadow";
+        tabFc.className = "flex-1 lg:flex-none px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-slate-300 hover:text-white";
+        renderExamSetupInfo();
+      }
+    }
+
+    function toggleStudyModulesMenu(e) {
+      e.stopPropagation();
+      const menu = document.getElementById("studyModulesMenu");
+      menu.classList.toggle("hidden");
+    }
+
+    document.addEventListener("click", (e) => {
+      const container = document.getElementById("studyModulesDropdownContainer");
+      const menu = document.getElementById("studyModulesMenu");
+      if (container && !container.contains(e.target)) {
+        menu.classList.add("hidden");
+      }
+    });
+
+    function setStatusFilter(status) {
+      appState.statusFilter = status;
+      document.querySelectorAll(".status-filter-btn").forEach(btn => {
+        const isActive = btn.dataset.status === status;
+        btn.className = isActive
+          ? "status-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#62D84E] bg-[#62D84E]/15 text-[#62D84E] transition"
+          : "status-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-700 bg-[#0F172A] text-slate-300 hover:border-slate-500 transition";
+      });
+      applyFilters();
+    }
+
+    function resetAllFilters() {
+      appState.domainFilter = "ALL";
+      appState.statusFilter = "ALL";
+      document.getElementById("domainFilterSelect").value = "ALL";
+      setStatusFilter("ALL");
+      document.getElementById("studyModulesMenu").classList.add("hidden");
+    }
+
+    function toggleMobileDrawer(forceState) {
+      const sidebar = document.getElementById("recordListSidebar");
+      const backdrop = document.getElementById("mobileDrawerBackdrop");
+      const isOpen = !sidebar.classList.contains("-translate-x-full");
+      const nextState = typeof forceState === "boolean" ? forceState : !isOpen;
+      if (nextState) {
+        sidebar.classList.remove("-translate-x-full");
+        backdrop.classList.remove("hidden");
+      } else {
+        sidebar.classList.add("-translate-x-full");
+        backdrop.classList.add("hidden");
+      }
+    }
+
+    /*************************************************************************
+     * 5. BATCHING, FILTERING & FLASHCARD WORKSPACE RENDERING
+     *************************************************************************/
+    function populateBatchSelector() {
+      const select = document.getElementById("batchSelector");
+      const total = appState.questions.length;
+      const numBatches = Math.max(1, Math.ceil(total / 25));
+      if (appState.currentBatch >= numBatches) appState.currentBatch = 0;
+
+      select.innerHTML = "";
+      if (total === 0) {
+        const opt = document.createElement("option");
+        opt.value = 0;
+        opt.textContent = "Empty Deck (Import CSV)";
+        select.appendChild(opt);
+        return;
+      }
+
+      for (let i = 0; i < numBatches; i++) {
+        const start = i * 25 + 1;
+        const end = Math.min((i + 1) * 25, total);
+        const opt = document.createElement("option");
+        opt.value = i;
+        opt.textContent = `Batch ${i + 1}: Cards ${start}–${end}`;
+        if (i === appState.currentBatch) opt.selected = true;
+        select.appendChild(opt);
+      }
+    }
+
+    function selectBatch(batchIdx) {
+      appState.currentBatch = batchIdx;
+      appState.currentIndex = 0;
+      applyFilters();
+    }
+
+    function applyFilters() {
+      appState.domainFilter = document.getElementById("domainFilterSelect").value;
+      const start = appState.currentBatch * 25;
+      const end = start + 25;
+      const batchSlice = appState.questions.slice(start, end);
+
+      const isFiltered = appState.domainFilter !== "ALL" || appState.statusFilter !== "ALL";
+      const sourceList = isFiltered ? appState.questions : batchSlice;
+
+      appState.filteredQuestions = sourceList.filter(q => {
+        if (appState.domainFilter !== "ALL" && q.domain !== appState.domainFilter) return false;
+        const st = appState.statuses[q.id] || "unseen";
+        if (appState.statusFilter === "MASTERED" && st !== "mastered") return false;
+        if (appState.statusFilter === "REVIEW" && st !== "review") return false;
+        if (appState.statusFilter === "UNSEEN" && st !== "unseen") return false;
+        return true;
+      });
+
+      const notice = document.getElementById("activeFilterNotice");
+      const btnLabel = document.getElementById("studyModulesBtnLabel");
+      if (isFiltered) {
+        const parts = [];
+        if (appState.domainFilter !== "ALL") parts.push(appState.domainFilter);
+        if (appState.statusFilter !== "ALL") parts.push(appState.statusFilter);
+        document.getElementById("activeFilterText").textContent = `Active: ${parts.join(" • ")} (${appState.filteredQuestions.length})`;
+        notice.classList.remove("hidden");
+        btnLabel.textContent = `Filtered (${appState.filteredQuestions.length})`;
+      } else {
+        notice.classList.add("hidden");
+        btnLabel.textContent = "All / Study Modules";
+      }
+
+      if (appState.currentIndex >= appState.filteredQuestions.length) {
+        appState.currentIndex = 0;
+      }
+
+      resetCurrentCardState();
+      renderRecordList();
+      renderCurrentFlashcard();
+    }
+
+    function shuffleCurrentList() {
+      for (let i = appState.filteredQuestions.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [appState.filteredQuestions[i], appState.filteredQuestions[j]] = [appState.filteredQuestions[j], appState.filteredQuestions[i]];
+      }
+      appState.currentIndex = 0;
+      resetCurrentCardState();
+      renderRecordList();
+      renderCurrentFlashcard();
+      showToast("Shuffled current card list", "info");
+    }
+
+    function resetCurrentCardState() {
+      appState.isFlipped = false;
+      appState.selectedLetters = [];
+      appState.hasGradedCurrent = false;
+      appState.firstAttemptRecorded = false;
+      document.getElementById("flipCardInner").classList.remove("is-flipped");
+    }
+
+    function renderRecordList() {
+      const container = document.getElementById("recordListContainer");
+      container.innerHTML = "";
+
+      let masteredCount = 0;
+      let reviewCount = 0;
+
+      appState.filteredQuestions.forEach((q, idx) => {
+        const status = appState.statuses[q.id] || "unseen";
+        if (status === "mastered") masteredCount++;
+        if (status === "review") reviewCount++;
+
+        const isCurrent = idx === appState.currentIndex;
+        const row = document.createElement("button");
+        row.onclick = () => {
+          appState.currentIndex = idx;
+          resetCurrentCardState();
+          renderRecordList();
+          renderCurrentFlashcard();
+          toggleMobileDrawer(false);
+        };
+
+        const dotHtml = status === "mastered"
+          ? `<span class="w-2.5 h-2.5 rounded-full bg-[#62D84E] shrink-0" title="Mastered"></span>`
+          : status === "review"
+            ? `<span class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0" title="Needs Review"></span>`
+            : `<span class="w-2.5 h-2.5 rounded-full bg-slate-600 shrink-0" title="Unseen"></span>`;
+
+        row.className = `w-full text-left px-3 py-2.5 rounded-xl transition flex flex-col gap-1 border ${
+          isCurrent
+            ? "bg-[#032D42] border-[#62D84E]/60 shadow-md"
+            : "bg-transparent border-transparent hover:bg-[#263549]/70"
+        }`;
+
+        row.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              ${dotHtml}
+              <span class="font-mono text-xs font-bold ${isCurrent ? 'text-[#62D84E]' : 'text-slate-200'}">${escapeHtml(q.id)}</span>
+            </div>
+            <span class="text-[10px] px-2 py-0.5 rounded-full border truncate max-w-[140px] ${getDomainBadgeClass(q.domain)}">${escapeHtml(q.domain)}</span>
+          </div>
+          <p class="text-xs text-slate-300 line-clamp-1 pl-4">${escapeHtml(q.question)}</p>
+        `;
+        container.appendChild(row);
+      });
+
+      const total = appState.filteredQuestions.length;
+      document.getElementById("batchMasteryText").textContent = `${masteredCount} / ${total} Mastered`;
+      document.getElementById("batchReviewText").textContent = `${reviewCount} Review`;
+      const pct = total > 0 ? Math.round((masteredCount / total) * 100) : 0;
+      document.getElementById("batchMasteryBar").style.width = `${pct}%`;
+    }
+
+    function renderCurrentFlashcard() {
+      const emptyState = document.getElementById("emptyFilterState");
+      const stage = document.getElementById("flashcardStage");
+      const posLabel = document.getElementById("cardPositionIndicator");
+
+      if (appState.filteredQuestions.length === 0) {
+        emptyState.classList.remove("hidden");
+        stage.classList.add("hidden");
+        posLabel.textContent = "0 Records";
+        if (appState.questions.length === 0) {
+          document.getElementById("emptyStateTitle").textContent = "Your Study Deck is Empty";
+          document.getElementById("emptyStateDesc").textContent = "Upload a CSV file or paste your own study questions to start practicing.";
+        } else {
+          document.getElementById("emptyStateTitle").textContent = "No Matching Cards in This Filter";
+          document.getElementById("emptyStateDesc").textContent = "None of the loaded cards match your selected Topic and Mastery Status filters.";
+        }
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+      stage.classList.remove("hidden");
+
+      const q = appState.filteredQuestions[appState.currentIndex];
+      posLabel.textContent = `Record ${appState.currentIndex + 1} of ${appState.filteredQuestions.length}`;
+
+      document.getElementById("frontRecordId").textContent = q.id;
+      const domPill = document.getElementById("frontDomainPill");
+      domPill.textContent = q.domain;
+      domPill.className = `text-xs font-semibold px-2.5 py-1 rounded-full border ${getDomainBadgeClass(q.domain)}`;
+
+      const typePill = document.getElementById("frontTypePill");
+      typePill.textContent = q.multi > 1 ? `Multi-Select: Choose ${q.multi}` : "Single Choice";
+      typePill.className = q.multi > 1
+        ? "text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/40"
+        : "text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-slate-200 border border-slate-600";
+
+      updateStatusToggleButtons(q.id);
+
+      document.getElementById("frontQuestionText").textContent = q.question;
+      const feedbackEl = document.getElementById("frontGradeFeedback");
+      feedbackEl.textContent = "";
+      feedbackEl.className = "font-bold";
+
+      renderFrontChoices(q);
+
+      const multiWrap = document.getElementById("multiSelectVerifyWrap");
+      if (q.multi > 1) {
+        multiWrap.classList.remove("hidden");
+        document.getElementById("multiSelectCounter").textContent = `Selected: ${appState.selectedLetters.length} / ${q.multi}`;
+        const verifyBtn = document.getElementById("verifyMultiBtn");
+        verifyBtn.disabled = appState.hasGradedCurrent;
+        verifyBtn.classList.toggle("opacity-50", appState.hasGradedCurrent);
+      } else {
+        multiWrap.classList.add("hidden");
+      }
+
+      document.getElementById("backRecordId").textContent = q.id;
+      const verBadge = document.getElementById("backVerificationBadge");
+      const ansHeader = document.getElementById("backAnswerHeader");
+      if (q.isSample) {
+        verBadge.textContent = "Starter Demo Card";
+        verBadge.className = "text-xs font-semibold px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/40";
+        ansHeader.textContent = "Demo Answer Key";
+      } else {
+        verBadge.textContent = `${appState.selectedExam} Deck Key`;
+        verBadge.className = "text-xs font-semibold px-2.5 py-1 rounded-full bg-[#62D84E]/15 text-[#62D84E] border border-[#62D84E]/40";
+        ansHeader.textContent = "Answer Key";
+      }
+
+      // Render safe SourceURL link if provided in CSV
+      renderCardSourceLink(q.sourceUrl);
+
+      const backAnsList = document.getElementById("backCorrectAnswersList");
+      backAnsList.innerHTML = "";
+      if (q.answer && q.answer.length > 0) {
+        q.answer.forEach(letter => {
+          const choiceObj = q.choices.find(c => c.letter === letter);
+          const item = document.createElement("div");
+          item.className = "flex items-start gap-2.5 text-sm sm:text-base font-semibold text-white";
+          item.innerHTML = `
+            <span class="shrink-0 w-6 h-6 rounded-md bg-[#62D84E] text-[#032D42] font-mono text-xs font-extrabold flex items-center justify-center mt-0.5">${escapeHtml(letter)}</span>
+            <span>${escapeHtml(choiceObj ? choiceObj.text : letter)}</span>
+          `;
+          backAnsList.appendChild(item);
+        });
+      } else {
+        backAnsList.innerHTML = `<p class="text-sm text-amber-300">No answer key detected for this row. Use Search Card Topic to verify in official docs.</p>`;
+      }
+
+      document.getElementById("backExplanationText").textContent = q.explanation || "No explanation note included in CSV. Click Search Card Topic above to verify against official documentation.";
+      document.getElementById("backTrapText").textContent = q.trap || "Watch out for distractors that confuse similar modules, legacy features, or client-side vs. server-side execution.";
+    }
+
+    function renderCardSourceLink(rawUrl) {
+      const linkEl = document.getElementById("cardSourceLinkBtn");
+      if (!linkEl) return;
+      try {
+        const parsed = new URL(String(rawUrl || "").trim());
+        if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+          linkEl.href = parsed.href;
+          linkEl.classList.remove("hidden");
+          return;
+        }
+      } catch (_) {
+        // Ignore invalid or blank URL
+      }
+      linkEl.removeAttribute("href");
+      linkEl.classList.add("hidden");
+    }
+
+    function renderFrontChoices(q) {
+      const container = document.getElementById("frontChoicesContainer");
+      container.innerHTML = "";
+
+      q.choices.forEach(choice => {
+        const isSelected = appState.selectedLetters.includes(choice.letter);
+        const isCorrect = q.answer.includes(choice.letter);
+
+        let tileStyle = "bg-[#0F172A]/80 border-[#334155] hover:border-[#81B5A1] hover:bg-[#162235] text-slate-100";
+        let badgeStyle = "bg-[#1E293B] text-slate-300 border-[#334155]";
+        let statusIcon = "";
+
+        if (appState.hasGradedCurrent) {
+          if (isCorrect && isSelected) {
+            tileStyle = "bg-[#62D84E]/15 border-[#62D84E] text-white wasabi-glow";
+            badgeStyle = "bg-[#62D84E] text-[#032D42] border-[#62D84E]";
+            statusIcon = `<span class="text-[#62D84E] font-bold text-sm">✅</span>`;
+          } else if (isCorrect && !isSelected) {
+            tileStyle = "bg-[#62D84E]/10 border-[#62D84E]/70 border-dashed text-slate-100";
+            badgeStyle = "bg-[#62D84E]/30 text-[#62D84E] border-[#62D84E]";
+            statusIcon = `<span class="text-[#62D84E] text-xs font-bold">Correct</span>`;
+          } else if (!isCorrect && isSelected) {
+            tileStyle = "bg-[#EF4444]/15 border-[#EF4444] text-red-100 animate-shake";
+            badgeStyle = "bg-[#EF4444] text-white border-[#EF4444]";
+            statusIcon = `<span class="text-[#EF4444] font-bold text-sm">✕</span>`;
+          } else {
+            tileStyle = "bg-[#0F172A]/40 border-slate-800 text-slate-400 opacity-70";
+          }
+        } else if (isSelected) {
+          tileStyle = "bg-[#032D42] border-[#62D84E] text-white shadow-md";
+          badgeStyle = "bg-[#62D84E] text-[#032D42] border-[#62D84E]";
+        }
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.disabled = appState.hasGradedCurrent;
+        btn.onclick = () => handleFrontChoiceClick(choice.letter);
+        btn.className = `w-full text-left p-3.5 sm:p-4 rounded-xl border transition-all duration-150 flex items-start gap-3 ${tileStyle}`;
+
+        btn.innerHTML = `
+          <span class="shrink-0 w-7 h-7 rounded-lg border font-mono text-xs font-bold flex items-center justify-center mt-0.5 transition ${badgeStyle}">
+            ${escapeHtml(choice.letter)}
+          </span>
+          <span class="flex-1 text-sm sm:text-[15px] leading-snug pt-0.5">${escapeHtml(choice.text)}</span>
+          ${statusIcon ? `<span class="shrink-0 ml-2 pt-0.5">${statusIcon}</span>` : ''}
+        `;
+        container.appendChild(btn);
+      });
+    }
+
+    function handleFrontChoiceClick(letter) {
+      if (appState.hasGradedCurrent) return;
+      const q = appState.filteredQuestions[appState.currentIndex];
+      if (!q) return;
+
+      if (q.multi === 1) {
+        appState.selectedLetters = [letter];
+        gradeCurrentFrontCard(q);
+      } else {
+        const idx = appState.selectedLetters.indexOf(letter);
+        if (idx > -1) {
+          appState.selectedLetters.splice(idx, 1);
+        } else {
+          if (appState.selectedLetters.length < q.multi) {
+            appState.selectedLetters.push(letter);
+          } else {
+            showToast(`Select up to ${q.multi} options for this question.`, "warn");
+            return;
+          }
+        }
+        document.getElementById("multiSelectCounter").textContent = `Selected: ${appState.selectedLetters.length} / ${q.multi}`;
+        renderFrontChoices(q);
+      }
+    }
+
+    function verifyMultiSelect() {
+      const q = appState.filteredQuestions[appState.currentIndex];
+      if (!q || appState.hasGradedCurrent) return;
+      if (appState.selectedLetters.length === 0) {
+        showToast(`Please select ${q.multi} choices before verifying.`, "warn");
+        return;
+      }
+      gradeCurrentFrontCard(q);
+    }
+
+    function gradeCurrentFrontCard(q) {
+      appState.hasGradedCurrent = true;
+      const isExactHit = arraysEqualIgnoreOrder(appState.selectedLetters, q.answer);
+      const feedbackEl = document.getElementById("frontGradeFeedback");
+
+      if (!appState.firstAttemptRecorded) {
+        appState.firstAttemptRecorded = true;
+        appState.totalAttempts++;
+        if (!appState.domainStats[q.domain]) {
+          appState.domainStats[q.domain] = { attempts: 0, correct: 0 };
+        }
+        appState.domainStats[q.domain].attempts++;
+
+        if (isExactHit) {
+          appState.totalCorrect++;
+          appState.domainStats[q.domain].correct++;
+          appState.streak++;
+          delete appState.missedLog[q.id];
+          feedbackEl.textContent = "✅ Correct! +1 Streak";
+          feedbackEl.className = "font-bold text-[#62D84E]";
+          logStudyActivity("Flashcard", `${q.id} — Correct`);
+        } else {
+          appState.streak = 0;
+          appState.statuses[q.id] = "review";
+          appState.missedLog[q.id] = {
+            id: q.id,
+            domain: q.domain,
+            question: q.question,
+            userPicked: [...appState.selectedLetters],
+            correctAnswer: [...q.answer],
+            timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          };
+          feedbackEl.textContent = "🚫 Missed — Auto-Flipping to Teach...";
+          feedbackEl.className = "font-bold text-red-400";
+          logStudyActivity("Flashcard", `${q.id} — Missed (${q.domain})`);
+        }
+      } else {
+        feedbackEl.textContent = isExactHit ? "✅ Practice Hit (First-Attempt Stats Preserved)" : "🚫 Practice Miss — Auto-Flipping...";
+        feedbackEl.className = isExactHit ? "font-bold text-[#62D84E]" : "font-bold text-red-400";
+      }
+
+      savePersistedState();
+      updateHeaderTelemetry();
+      renderRecordList();
+      renderFrontChoices(q);
+
+      if (q.multi > 1) {
+        const verifyBtn = document.getElementById("verifyMultiBtn");
+        verifyBtn.disabled = true;
+        verifyBtn.classList.add("opacity-50");
+      }
+
+      // Auto-flip to teach on any wrong selection so users don't guess-and-check and skew pain-point stats
+      if (!isExactHit) {
+        const targetCardId = q.id;
+        setTimeout(() => {
+          const activeCard = appState.filteredQuestions[appState.currentIndex];
+          if (activeCard && activeCard.id === targetCardId && appState.hasGradedCurrent && !appState.isFlipped) {
+            appState.isFlipped = true;
+            document.getElementById("flipCardInner").classList.add("is-flipped");
+          }
+        }, 650);
+      }
+    }
+
+    function resetCurrentCardTry() {
+      appState.selectedLetters = [];
+      appState.hasGradedCurrent = false;
+      appState.isFlipped = false;
+      document.getElementById("flipCardInner").classList.remove("is-flipped");
+      renderCurrentFlashcard();
+    }
+
+    function flipCard() {
+      appState.isFlipped = !appState.isFlipped;
+      document.getElementById("flipCardInner").classList.toggle("is-flipped", appState.isFlipped);
+    }
+
+    function prevCard() {
+      if (appState.filteredQuestions.length === 0) return;
+      appState.currentIndex = (appState.currentIndex - 1 + appState.filteredQuestions.length) % appState.filteredQuestions.length;
+      resetCurrentCardState();
+      renderRecordList();
+      renderCurrentFlashcard();
+    }
+
+    function nextCard() {
+      if (appState.filteredQuestions.length === 0) return;
+      appState.currentIndex = (appState.currentIndex + 1) % appState.filteredQuestions.length;
+      resetCurrentCardState();
+      renderRecordList();
+      renderCurrentFlashcard();
+    }
+
+    function toggleCardStatus(targetStatus) {
+      const q = appState.filteredQuestions[appState.currentIndex];
+      if (!q) return;
+      const current = appState.statuses[q.id];
+      if (current === targetStatus) {
+        delete appState.statuses[q.id];
+      } else {
+        appState.statuses[q.id] = targetStatus;
+        logStudyActivity("Status Tag", `${q.id} marked ${targetStatus.toUpperCase()}`);
+      }
+      savePersistedState();
+      updateStatusToggleButtons(q.id);
+      renderRecordList();
+    }
+
+    function updateStatusToggleButtons(qId) {
+      const st = appState.statuses[qId];
+      const activeMastered = "bg-[#62D84E]/20 border-[#62D84E] text-[#62D84E]";
+      const inactiveBtn = "bg-[#0F172A] border-[#334155] text-slate-300 hover:border-slate-500";
+      const activeReview = "bg-amber-500/20 border-amber-400 text-amber-300";
+
+      document.getElementById("frontMasteredBtn").className = `px-2.5 py-1 rounded-lg text-xs font-semibold border transition flex items-center gap-1 ${st === 'mastered' ? activeMastered : inactiveBtn}`;
+      document.getElementById("frontReviewBtn").className = `px-2.5 py-1 rounded-lg text-xs font-semibold border transition flex items-center gap-1 ${st === 'review' ? activeReview : inactiveBtn}`;
+      document.getElementById("backMasteredBtn").className = `px-3.5 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${st === 'mastered' ? activeMastered : inactiveBtn}`;
+      document.getElementById("backReviewBtn").className = `px-3.5 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${st === 'review' ? activeReview : inactiveBtn}`;
+    }
+
+    // Keyboard shortcuts for Flashcard Mode
+    document.addEventListener("keydown", (e) => {
+      if (appState.mode !== "flashcards") return;
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (!document.getElementById("csvModal").classList.contains("hidden")) return;
+      if (!document.getElementById("reportModal").classList.contains("hidden")) return;
+      if (!document.getElementById("helpModal").classList.contains("hidden")) return;
+
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        nextCard();
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        prevCard();
+      } else if (e.code === "Space") {
+        e.preventDefault();
+        flipCard();
+      } else if (e.key.toLowerCase() === "m") {
+        e.preventDefault();
+        toggleCardStatus("mastered");
+      }
+    });
+
+    /*************************************************************************
+     * 6. DYNAMIC MOCK EXAM BUILDER (Works with any exam's topics)
+     *************************************************************************/
+    function renderExamSetupInfo() {
+      syncExamSelectors();
+      const total = appState.questions.length;
+      const noticeText = document.getElementById("examBankNoticeText");
+
+      if (total === 0) {
+        noticeText.innerHTML = `<strong class="text-amber-300">No questions loaded yet.</strong> Import your study CSV first to build a practice exam.`;
+      } else if (appState.deckSource === "sample") {
+        noticeText.innerHTML = `<strong class="text-amber-300">${total} demo cards loaded</strong> — test the mock exam flow now, or click <strong>Import CSV</strong> to load your full ${appState.selectedExam} question deck.`;
+      } else {
+        noticeText.innerHTML = `<strong class="text-[#62D84E]">${total} questions loaded in your ${appState.selectedExam} deck!</strong> Configure your question count and timer below to launch.`;
+      }
+
+      const grid = document.getElementById("examDomainWeightsGrid");
+      grid.innerHTML = "";
+      const domainCounts = {};
+      appState.questions.forEach(q => {
+        const d = q.domain || "General";
+        domainCounts[d] = (domainCounts[d] || 0) + 1;
+      });
+
+      const entries = Object.entries(domainCounts);
+      if (entries.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-xs text-slate-400 p-4 rounded-xl bg-[#0F172A] border border-[#334155]">Import a CSV to see your deck's topic breakdown here.</div>`;
+        return;
+      }
+
+      entries.forEach(([domName, count]) => {
+        const sharePct = Math.round((count / total) * 100);
+        const card = document.createElement("div");
+        card.className = "p-3.5 rounded-xl bg-[#0F172A] border border-[#334155] flex flex-col justify-between gap-2";
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-200 leading-snug">${escapeHtml(domName)}</span>
+            <span class="font-mono text-xs font-extrabold text-[#62D84E]">${sharePct}%</span>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-slate-400">
+            <span>Loaded: ${count} Qs</span>
+            <span class="w-16 h-1.5 rounded-full bg-slate-800 overflow-hidden">
+              <span class="block h-full bg-[#81B5A1]" style="width:${Math.min(100, sharePct)}%"></span>
+            </span>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function buildProportionalExamQuestions(targetCount, poolFilter) {
+      let pool = [...appState.questions];
+      if (poolFilter === "REVIEW_ONLY") {
+        pool = pool.filter(q => appState.statuses[q.id] === "review" || appState.missedLog[q.id]);
+      }
+
+      if (pool.length === 0) return [];
+      const count = targetCount === "ALL" ? pool.length : Math.min(Number(targetCount), pool.length);
+      if (count >= pool.length) {
+        return shuffleArray(pool);
+      }
+
+      // Proportional sampling across whatever domains exist in the user's loaded CSV
+      const byDomain = {};
+      pool.forEach(q => {
+        const d = q.domain || "General";
+        if (!byDomain[d]) byDomain[d] = [];
+        byDomain[d].push(q);
+      });
+
+      const selected = [];
+      const usedIds = new Set();
+
+      Object.entries(byDomain).forEach(([dom, list]) => {
+        const share = list.length / pool.length;
+        const quota = Math.max(1, Math.round(share * count));
+        const picked = shuffleArray(list).slice(0, quota);
+        picked.forEach(q => {
+          if (selected.length < count && !usedIds.has(q.id)) {
+            selected.push(q);
+            usedIds.add(q.id);
+          }
+        });
+      });
+
+      if (selected.length < count) {
+        const remainder = shuffleArray(pool.filter(q => !usedIds.has(q.id)));
+        selected.push(...remainder.slice(0, count - selected.length));
+      }
+
+      return shuffleArray(selected);
+    }
+
+    function startMockExam() {
+      const lengthVal = document.getElementById("examLengthSelect")?.value || "60";
+      const durationMins = parseInt(document.getElementById("examDurationSelect")?.value || "90", 10);
+      const poolVal = document.getElementById("examPoolSelect")?.value || "ALL";
+
+      const examQs = buildProportionalExamQuestions(lengthVal, poolVal);
+      if (examQs.length === 0) {
+        showToast(
+          poolVal === "REVIEW_ONLY"
+            ? "No cards are currently flagged as Needs Review."
+            : "Import a CSV deck first to start a mock exam.",
+          "warn"
+        );
+        return;
+      }
+
+      examState.active = true;
+      examState.finished = false;
+      examState.questions = examQs;
+      examState.answers = {};
+      examState.flags = {};
+      examState.currentIndex = 0;
+      examState.isUntimed = durationMins === 0;
+      examState.secondsRemaining = examState.isUntimed ? 0 : durationMins * 60;
+      examState.startTimeSeconds = examState.isUntimed ? 0 : durationMins * 60;
+      examState.timerPaused = false;
+
+      document.getElementById("examSetupScreen").classList.add("hidden");
+      document.getElementById("examScorecardScreen").classList.add("hidden");
+      document.getElementById("examActiveScreen").classList.remove("hidden");
+
+      startExamTimer();
+      renderExamQuestion();
+      renderExamNavigator();
+    }
+
+    function startExamTimer() {
+      clearInterval(examState.timerInterval);
+      const pauseBtn = document.getElementById("pauseTimerBtn");
+      if (examState.isUntimed) {
+        document.getElementById("examTimerDisplay").textContent = "Untimed";
+        if (pauseBtn) pauseBtn.classList.add("hidden");
+        return;
+      }
+      if (pauseBtn) {
+        pauseBtn.classList.remove("hidden");
+        pauseBtn.textContent = "Pause";
+      }
+      updateExamTimerDisplay();
+      examState.timerInterval = setInterval(() => {
+        if (!examState.active || examState.timerPaused || examState.isUntimed) return;
+        examState.secondsRemaining--;
+        updateExamTimerDisplay();
+        if (examState.secondsRemaining <= 0) {
+          clearInterval(examState.timerInterval);
+          showToast("Time's up! Submitting your mock exam.", "warn");
+          finalizeExamSubmission();
+        }
+      }, 1000);
+    }
+
+    function updateExamTimerDisplay() {
+      if (examState.isUntimed) return;
+      const mins = Math.floor(Math.max(0, examState.secondsRemaining) / 60);
+      const secs = Math.max(0, examState.secondsRemaining) % 60;
+      const str = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      document.getElementById("examTimerDisplay").textContent = str;
+
+      const badge = document.getElementById("examTimerBadge");
+      if (examState.secondsRemaining < 600) {
+        badge.className = "flex items-center gap-2 px-3 py-1.5 rounded-lg bg-red-500/15 border border-red-500 font-mono text-sm font-bold text-red-400 animate-pulse";
+      } else {
+        badge.className = "flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#0F172A] border border-[#334155] font-mono text-sm font-bold text-[#62D84E]";
+      }
+    }
+
+    function toggleExamTimerPause() {
+      examState.timerPaused = !examState.timerPaused;
+      document.getElementById("pauseTimerBtn").textContent = examState.timerPaused ? "Resume" : "Pause";
+    }
+
+    function renderExamQuestion() {
+      const q = examState.questions[examState.currentIndex];
+      const total = examState.questions.length;
+      const answeredCount = Object.keys(examState.answers).filter(k => examState.answers[k]?.length > 0).length;
+
+      document.getElementById("examProgressLabel").textContent = `Question ${examState.currentIndex + 1} of ${total}`;
+      document.getElementById("examAnsweredCount").textContent = `${answeredCount} / ${total} Answered`;
+      document.getElementById("examRecordId").textContent = q.id;
+
+      const domPill = document.getElementById("examDomainPill");
+      domPill.textContent = q.domain;
+      domPill.className = `text-xs font-semibold px-2.5 py-1 rounded-full border ${getDomainBadgeClass(q.domain)}`;
+
+      const typePill = document.getElementById("examTypePill");
+      typePill.textContent = q.multi > 1 ? `Multi-Select: Choose ${q.multi}` : "Single Choice";
+      typePill.className = q.multi > 1
+        ? "text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/40"
+        : "text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-slate-200 border border-slate-600";
+
+      const flagBtn = document.getElementById("examFlagBtn");
+      const isFlagged = !!examState.flags[examState.currentIndex];
+      flagBtn.className = isFlagged
+        ? "px-3 py-1 rounded-lg text-xs font-bold border border-amber-400 bg-amber-500/20 text-amber-300 transition flex items-center gap-1.5"
+        : "px-3 py-1 rounded-lg text-xs font-semibold border border-slate-600 bg-[#0F172A] text-slate-300 hover:border-amber-400 hover:text-amber-300 transition flex items-center gap-1.5";
+
+      document.getElementById("examQuestionText").textContent = q.question;
+
+      const container = document.getElementById("examChoicesContainer");
+      container.innerHTML = "";
+      const chosen = examState.answers[examState.currentIndex] || [];
+
+      q.choices.forEach(c => {
+        const isSel = chosen.includes(c.letter);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.onclick = () => selectExamChoice(c.letter);
+        btn.className = `w-full text-left p-3.5 sm:p-4 rounded-xl border transition flex items-start gap-3 ${
+          isSel
+            ? "bg-[#032D42] border-[#62D84E] text-white shadow-md"
+            : "bg-[#0F172A]/80 border-[#334155] hover:border-[#81B5A1] text-slate-100"
+        }`;
+        btn.innerHTML = `
+          <span class="shrink-0 w-7 h-7 rounded-lg border font-mono text-xs font-bold flex items-center justify-center mt-0.5 ${
+            isSel ? "bg-[#62D84E] text-[#032D42] border-[#62D84E]" : "bg-[#1E293B] text-slate-300 border-[#334155]"
+          }">${escapeHtml(c.letter)}</span>
+          <span class="flex-1 text-sm sm:text-[15px] leading-snug pt-0.5">${escapeHtml(c.text)}</span>
+        `;
+        container.appendChild(btn);
+      });
+
+      document.getElementById("examPrevBtn").disabled = examState.currentIndex === 0;
+      document.getElementById("examPrevBtn").classList.toggle("opacity-40", examState.currentIndex === 0);
+
+      const nextBtn = document.getElementById("examNextBtn");
+      if (examState.currentIndex === total - 1) {
+        nextBtn.textContent = "Review & Submit →";
+        nextBtn.onclick = () => openSubmitExamModal();
+      } else {
+        nextBtn.textContent = "Next Question →";
+        nextBtn.onclick = () => examGoTo(examState.currentIndex + 1);
+      }
+    }
+
+    function selectExamChoice(letter) {
+      const q = examState.questions[examState.currentIndex];
+      const current = examState.answers[examState.currentIndex] ? [...examState.answers[examState.currentIndex]] : [];
+
+      if (q.multi === 1) {
+        examState.answers[examState.currentIndex] = [letter];
+      } else {
+        const idx = current.indexOf(letter);
+        if (idx > -1) {
+          current.splice(idx, 1);
+        } else {
+          if (current.length < q.multi) {
+            current.push(letter);
+          } else {
+            showToast(`Choose exactly ${q.multi} options for this question.`, "warn");
+            return;
+          }
+        }
+        examState.answers[examState.currentIndex] = current;
+      }
+
+      renderExamQuestion();
+      renderExamNavigator();
+    }
+
+    function toggleExamFlag() {
+      examState.flags[examState.currentIndex] = !examState.flags[examState.currentIndex];
+      renderExamQuestion();
+      renderExamNavigator();
+    }
+
+    function examGoTo(idx) {
+      if (idx < 0 || idx >= examState.questions.length) return;
+      examState.currentIndex = idx;
+      renderExamQuestion();
+      renderExamNavigator();
+    }
+
+    function setExamNavView(view) {
+      examState.navView = view;
+      document.getElementById("navGridBtn").className = view === "grid"
+        ? "px-2 py-1 rounded-md bg-[#62D84E] text-[#032D42] font-bold transition"
+        : "px-2 py-1 rounded-md text-slate-300 font-semibold transition";
+      document.getElementById("navListBtn").className = view === "list"
+        ? "px-2 py-1 rounded-md bg-[#62D84E] text-[#032D42] font-bold transition"
+        : "px-2 py-1 rounded-md text-slate-300 font-semibold transition";
+      renderExamNavigator();
+    }
+
+    function renderExamNavigator() {
+      const container = document.getElementById("examNavigatorContainer");
+      container.innerHTML = "";
+
+      if (examState.navView === "grid") {
+        const grid = document.createElement("div");
+        grid.className = "grid grid-cols-5 sm:grid-cols-6 lg:grid-cols-5 gap-2";
+        examState.questions.forEach((q, idx) => {
+          const isCur = idx === examState.currentIndex;
+          const isAns = examState.answers[idx]?.length > 0;
+          const isFlag = !!examState.flags[idx];
+
+          let cls = "bg-[#0F172A] border-[#334155] text-slate-300 hover:border-slate-400";
+          if (isCur) cls = "bg-sky-500/25 border-sky-400 text-white ring-2 ring-sky-400/40";
+          else if (isFlag) cls = "bg-amber-500/20 border-amber-400 text-amber-300";
+          else if (isAns) cls = "bg-[#62D84E]/20 border-[#62D84E] text-[#62D84E]";
+
+          const btn = document.createElement("button");
+          btn.onclick = () => examGoTo(idx);
+          btn.className = `h-10 rounded-lg border font-mono text-xs font-bold transition relative flex items-center justify-center ${cls}`;
+          btn.innerHTML = `${idx + 1}${isFlag ? '<span class="absolute -top-1 -right-1 text-[10px]">🚩</span>' : ''}`;
+          grid.appendChild(btn);
+        });
+        container.appendChild(grid);
+      } else {
+        const list = document.createElement("div");
+        list.className = "space-y-1.5";
+        examState.questions.forEach((q, idx) => {
+          const isCur = idx === examState.currentIndex;
+          const isAns = examState.answers[idx]?.length > 0;
+          const isFlag = !!examState.flags[idx];
+
+          const btn = document.createElement("button");
+          btn.onclick = () => examGoTo(idx);
+          btn.className = `w-full text-left px-3 py-2 rounded-xl border text-xs transition flex items-center justify-between gap-2 ${
+            isCur ? "bg-[#032D42] border-sky-400 text-white" : "bg-[#0F172A]/60 border-[#334155] text-slate-300 hover:bg-[#263549]"
+          }`;
+          btn.innerHTML = `
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="font-mono font-bold ${isAns ? 'text-[#62D84E]' : 'text-slate-400'}">#${idx + 1}</span>
+              <span class="truncate">${escapeHtml(q.question)}</span>
+            </div>
+            <span class="shrink-0">${isFlag ? '🚩' : isAns ? '✅' : '⚪'}</span>
+          `;
+          list.appendChild(btn);
+        });
+        container.appendChild(list);
+      }
+    }
+
+    function openSubmitExamModal() {
+      const total = examState.questions.length;
+      const answered = Object.keys(examState.answers).filter(k => examState.answers[k]?.length > 0).length;
+      const flagged = Object.keys(examState.flags).filter(k => examState.flags[k]).length;
+      const unanswered = total - answered;
+
+      document.getElementById("submitExamSummary").innerHTML = `
+        You have answered <strong class="text-[#62D84E]">${answered} of ${total}</strong> questions
+        ${unanswered > 0 ? `(<strong class="text-amber-400">${unanswered} unanswered</strong>)` : ''}
+        ${flagged > 0 ? ` and flagged <strong class="text-amber-300">${flagged}</strong> for review` : ''}.
+      `;
+      document.getElementById("submitExamModal").classList.remove("hidden");
+    }
+
+    function closeSubmitExamModal() {
+      document.getElementById("submitExamModal").classList.add("hidden");
+    }
+
+    function finalizeExamSubmission() {
+      closeSubmitExamModal();
+      clearInterval(examState.timerInterval);
+      examState.active = false;
+      examState.finished = true;
+
+      const total = examState.questions.length;
+      let correct = 0;
+      const domainStats = {};
+
+      examState.questions.forEach((q, idx) => {
+        const userAns = examState.answers[idx] || [];
+        const isHit = arraysEqualIgnoreOrder(userAns, q.answer);
+        if (isHit) correct++;
+        const dom = q.domain || "General";
+        if (!domainStats[dom]) domainStats[dom] = { correct: 0, total: 0 };
+        domainStats[dom].total++;
+        if (isHit) domainStats[dom].correct++;
+      });
+
+      const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+      const passed = pct >= 70;
+      let elapsedStr = "Untimed";
+      if (!examState.isUntimed) {
+        const elapsed = examState.startTimeSeconds - Math.max(0, examState.secondsRemaining);
+        const eMins = Math.floor(elapsed / 60);
+        const eSecs = elapsed % 60;
+        elapsedStr = `${String(eMins).padStart(2, "0")}:${String(eSecs).padStart(2, "0")}`;
+      }
+
+      const examMissed = [];
+      examState.questions.forEach((q, idx) => {
+        const userAns = examState.answers[idx] || [];
+        if (!arraysEqualIgnoreOrder(userAns, q.answer)) {
+          // Automatically mark missed mock exam items as Needs Review so user can drill them later
+          appState.statuses[q.id] = "review";
+          examMissed.push({
+            id: q.id,
+            domain: q.domain,
+            question: q.question,
+            userPicked: userAns.length ? userAns : ["(Unanswered)"],
+            correctAnswer: q.answer
+          });
+        }
+      });
+
+      appState.lastExamReport = {
+        completedAt: new Date().toLocaleString(),
+        pct,
+        correct,
+        total,
+        passed,
+        elapsedStr,
+        domainStats,
+        missed: examMissed
+      };
+      logStudyActivity("Mock Exam", `${pct}% (${correct}/${total}) — ${passed ? "PASS" : "FAIL"}`);
+      savePersistedState();
+      renderRecordList();
+
+      const headerBanner = document.getElementById("scorecardHeaderBanner");
+      const statusPill = document.getElementById("scorecardStatusPill");
+      const pctEl = document.getElementById("scorecardPercent");
+
+      if (passed) {
+        headerBanner.className = "p-6 sm:p-8 border-b border-[#62D84E]/40 bg-[#62D84E]/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4";
+        statusPill.className = "inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-2 bg-[#62D84E] text-[#032D42]";
+        statusPill.textContent = "✅ PASS (≥ 70%)";
+        pctEl.className = "text-4xl sm:text-5xl font-mono font-extrabold text-[#62D84E]";
+        document.getElementById("scorecardSummaryLine").textContent = "Strong result! You cleared the 70% benchmark.";
+      } else {
+        headerBanner.className = "p-6 sm:p-8 border-b border-red-500/40 bg-red-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4";
+        statusPill.className = "inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-2 bg-red-500 text-white";
+        statusPill.textContent = "🚫 FAIL (< 70%)";
+        pctEl.className = "text-4xl sm:text-5xl font-mono font-extrabold text-red-400";
+        document.getElementById("scorecardSummaryLine").textContent = "Missed questions were added to Needs Review. Use Find Source / Explain below to look them up on Google.";
+      }
+
+      pctEl.textContent = `${pct}%`;
+      document.getElementById("scorecardRaw").textContent = `${correct} / ${total}`;
+      document.getElementById("scorecardTime").textContent = elapsedStr;
+
+      const barsContainer = document.getElementById("scorecardDomainBars");
+      barsContainer.innerHTML = "";
+      Object.entries(domainStats).forEach(([domName, st]) => {
+        if (st.total === 0) return;
+        const dPct = Math.round((st.correct / st.total) * 100);
+        const barColor = dPct >= 70 ? "bg-[#62D84E]" : dPct >= 50 ? "bg-amber-400" : "bg-red-500";
+        const row = document.createElement("div");
+        row.className = "p-3.5 rounded-xl bg-[#0F172A] border border-[#334155]";
+        row.innerHTML = `
+          <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+            <span class="text-slate-200">${escapeHtml(domName)}</span>
+            <span class="font-mono ${dPct >= 70 ? 'text-[#62D84E]' : 'text-amber-300'}">${st.correct}/${st.total} (${dPct}%)</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+            <div class="h-full ${barColor} transition-all duration-500" style="width: ${dPct}%"></div>
+          </div>
+        `;
+        barsContainer.appendChild(row);
+      });
+
+      document.getElementById("examActiveScreen").classList.add("hidden");
+      document.getElementById("examScorecardScreen").classList.remove("hidden");
+      renderExamReview("all");
+    }
+
+    function renderExamReview(filterType) {
+      document.getElementById("reviewFilterAll").className = filterType === "all"
+        ? "px-3 py-1 rounded-lg text-xs font-bold bg-[#62D84E] text-[#032D42] transition"
+        : "px-3 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition";
+      document.getElementById("reviewFilterMissed").className = filterType === "missed"
+        ? "px-3 py-1 rounded-lg text-xs font-bold bg-red-500 text-white transition"
+        : "px-3 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition";
+
+      const container = document.getElementById("examReviewList");
+      container.innerHTML = "";
+
+      let renderedCount = 0;
+      examState.questions.forEach((q, idx) => {
+        const userAns = examState.answers[idx] || [];
+        const isHit = arraysEqualIgnoreOrder(userAns, q.answer);
+        if (filterType === "missed" && isHit) return;
+        renderedCount++;
+
+        const card = document.createElement("div");
+        card.className = "pt-4 first:pt-0 space-y-3";
+
+        const userText = userAns.length > 0
+          ? userAns.map(l => `${l}. ${q.choices.find(c => c.letter === l)?.text || ''}`).join(" | ")
+          : "No answer selected";
+        const correctText = q.answer.map(l => `${l}. ${q.choices.find(c => c.letter === l)?.text || ''}`).join(" | ");
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-[#0F172A] text-slate-200 border border-[#334155]">#${idx + 1} • ${escapeHtml(q.id)}</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${getDomainBadgeClass(q.domain)}">${escapeHtml(q.domain)}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="openGoogleTopicSearch(${escapeJsSingle(q.domain + ' ' + q.question)}, ${escapeJsSingle(q.id)})" class="px-2.5 py-0.5 rounded-full bg-[#0F172A] hover:bg-slate-800 border border-[#62D84E]/40 text-[#62D84E] text-[11px] font-semibold transition">
+                🔍 Find Source / Explain
+              </button>
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${isHit ? 'bg-[#62D84E]/15 text-[#62D84E] border border-[#62D84E]/40' : 'bg-red-500/15 text-red-400 border border-red-500/40'}">
+                ${isHit ? '✅ Correct' : '✕ Missed'}
+              </span>
+            </div>
+          </div>
+          <p class="text-sm sm:text-base font-bold text-white">${escapeHtml(q.question)}</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+            <div class="p-3 rounded-xl border ${isHit ? 'bg-[#62D84E]/10 border-[#62D84E]/40 text-slate-100' : 'bg-red-500/10 border-red-500/40 text-red-100'}">
+              <div class="font-bold uppercase tracking-wider text-[10px] mb-1 opacity-80">Your Answer</div>
+              <div>${escapeHtml(userText)}</div>
+            </div>
+            <div class="p-3 rounded-xl bg-[#62D84E]/10 border border-[#62D84E]/40 text-slate-100">
+              <div class="font-bold uppercase tracking-wider text-[10px] text-[#62D84E] mb-1">Answer Key</div>
+              <div>${escapeHtml(correctText)}</div>
+            </div>
+          </div>
+          <div class="text-xs text-slate-300 bg-[#0F172A] p-3 rounded-xl border border-[#334155]">
+            <strong class="text-[#81B5A1]">🧠 Explanation:</strong> ${escapeHtml(q.explanation)}
+          </div>
+          <div class="trap-banner text-xs text-red-100 p-3 rounded-xl">
+            <strong class="text-amber-400">🚫 What NOT to Choose:</strong> ${escapeHtml(q.trap)}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      if (renderedCount === 0) {
+        container.innerHTML = `<div class="text-center py-8 text-sm text-[#62D84E] font-semibold">🎉 Zero missed questions in this view!</div>`;
+      }
+    }
+
+    function resetToExamSetup() {
+      clearInterval(examState.timerInterval);
+      examState.active = false;
+      examState.finished = false;
+      document.getElementById("examActiveScreen").classList.add("hidden");
+      document.getElementById("examScorecardScreen").classList.add("hidden");
+      document.getElementById("examSetupScreen").classList.remove("hidden");
+      renderExamSetupInfo();
+    }
+
+    /*************************************************************************
+     * 7. BUILT-IN RFC-4180 CSV LOADER (Supports Pipe Choices OR OptionA-F)
+     *************************************************************************/
+    let pendingUploadedCsvText = "";
+
+    function openCsvModal() {
+      pendingUploadedCsvText = "";
+      document.getElementById("csvPasteInput").value = "";
+      document.getElementById("csvFileInput").value = "";
+      const fileLabel = document.getElementById("selectedFileName");
+      fileLabel.textContent = "";
+      fileLabel.classList.add("hidden");
+      document.getElementById("csvModal").classList.remove("hidden");
+    }
+
+    function closeCsvModal() {
+      document.getElementById("csvModal").classList.add("hidden");
+    }
+
+    const dropZone = document.getElementById("csvDropZone");
+    dropZone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropZone.classList.add("border-[#62D84E]", "bg-[#62D84E]/10");
+    });
+    dropZone.addEventListener("dragleave", () => {
+      dropZone.classList.remove("border-[#62D84E]", "bg-[#62D84E]/10");
+    });
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("border-[#62D84E]", "bg-[#62D84E]/10");
+      const file = e.dataTransfer.files?.[0];
+      if (file) readCsvFile(file);
+    });
+
+    function handleCsvFileSelect(e) {
+      const file = e.target.files?.[0];
+      if (file) readCsvFile(file);
+    }
+
+    function readCsvFile(file) {
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        pendingUploadedCsvText = evt.target.result || "";
+        const label = document.getElementById("selectedFileName");
+        label.textContent = `Loaded: ${file.name} (${Math.round(file.size / 1024)} KB)`;
+        label.classList.remove("hidden");
+      };
+      reader.readAsText(file);
+    }
+
+    function parseRFC4180Csv(text) {
+      const rows = [];
+      let currentRow = [];
+      let currentField = "";
+      let inQuotes = false;
+
+      const clean = text.replace(/^\uFEFF/, "");
+
+      for (let i = 0; i < clean.length; i++) {
+        const ch = clean[i];
+        const next = clean[i + 1];
+
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            currentField += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            currentField += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ",") {
+            currentRow.push(currentField);
+            currentField = "";
+          } else if (ch === "\r" && next === "\n") {
+            currentRow.push(currentField);
+            rows.push(currentRow);
+            currentRow = [];
+            currentField = "";
+            i++;
+          } else if (ch === "\n" || ch === "\r") {
+            currentRow.push(currentField);
+            rows.push(currentRow);
+            currentRow = [];
+            currentField = "";
+          } else {
+            currentField += ch;
+          }
+        }
+      }
+
+      if (currentField.length > 0 || currentRow.length > 0) {
+        currentRow.push(currentField);
+        rows.push(currentRow);
+      }
+
+      return rows.filter(r => r.some(cell => cell.trim() !== ""));
+    }
+
+    function detectMultiSelectCount(qText) {
+      const lower = (qText || "").toLowerCase();
+      if (lower.includes("choose four") || lower.includes("select four") || lower.includes("choose 4")) return 4;
+      if (lower.includes("choose three") || lower.includes("select three") || lower.includes("choose 3")) return 3;
+      if (lower.includes("choose two") || lower.includes("select two") || lower.includes("choose 2")) return 2;
+      return 1;
+    }
+
+    function parseChoicesPipeString(rawChoices) {
+      const parts = (rawChoices || "").split("|").map(s => s.trim()).filter(Boolean);
+      const parsedChoices = [];
+      const mostVotedLetters = [];
+
+      parts.forEach((part, idx) => {
+        const hasMostVoted = /most\s+voted/i.test(part);
+        let cleaned = part.replace(/\s*\(?\s*most\s+voted\s*\)?\s*/gi, "").trim();
+
+        const match = cleaned.match(/^([A-H])[\.\)\:]\s*(.*)$/i);
+        let letter = String.fromCharCode(65 + idx);
+        let text = cleaned;
+        if (match) {
+          letter = match[1].toUpperCase();
+          text = match[2].trim();
+        }
+
+        if (hasMostVoted) mostVotedLetters.push(letter);
+        parsedChoices.push({ letter, text });
+      });
+
+      return { parsedChoices, mostVotedLetters };
+    }
+
+    function processCsvImport() {
+      const rawText = (document.getElementById("csvPasteInput").value || "").trim() || pendingUploadedCsvText.trim();
+      if (!rawText) {
+        showToast("Please upload a .csv file or paste CSV text first.", "warn");
+        return;
+      }
+
+      try {
+        const rows = parseRFC4180Csv(rawText);
+        if (rows.length < 2) {
+          lastCsvError = "CSV empty or missing data rows";
+          showToast("CSV appears empty or missing data rows.", "error");
+          return;
+        }
+
+        const headers = rows[0].map(h => h.trim().toLowerCase());
+        const idxNum = headers.findIndex(h => h.includes("number") || h === "id" || h === "#");
+        const idxExam = headers.findIndex(h => h === "exam" || h === "track");
+        const idxQ = headers.findIndex(h => h === "question" || h.includes("prompt"));
+        const idxChoices = headers.findIndex(h => h.includes("choice") || h === "options");
+        const idxOptA = headers.findIndex(h => h === "optiona" || h === "option_a" || h === "a");
+        const idxOptB = headers.findIndex(h => h === "optionb" || h === "option_b" || h === "b");
+        const idxOptC = headers.findIndex(h => h === "optionc" || h === "option_c" || h === "c");
+        const idxOptD = headers.findIndex(h => h === "optiond" || h === "option_d" || h === "d");
+        const idxOptE = headers.findIndex(h => h === "optione" || h === "option_e" || h === "e");
+        const idxOptF = headers.findIndex(h => h === "optionf" || h === "option_f" || h === "f");
+        const idxAnswer = headers.findIndex(h => h.includes("answer") || h === "key");
+        const idxDomain = headers.findIndex(h => h === "domain" || h === "topic" || h === "category");
+        const idxExp = headers.findIndex(h => h.includes("explanation") || h.includes("why"));
+        const idxTrap = headers.findIndex(h => h.includes("trap") || h.includes("distractor") || h.includes("not"));
+        const idxSource = headers.findIndex(h => h.includes("source") || h.includes("url") || h.includes("link"));
+
+        const hasSeparateOptionCols = idxOptA > -1 && idxOptB > -1;
+        if (idxQ === -1 || (idxChoices === -1 && !hasSeparateOptionCols)) {
+          lastCsvError = "Missing 'Question' and either 'Choices' or 'OptionA/OptionB' columns";
+          showToast("CSV must include 'Question' and 'Choices' (or OptionA–OptionD) columns.", "error");
+          return;
+        }
+
+        let detectedExamFromCsv = "";
+        const imported = [];
+
+        for (let r = 1; r < rows.length; r++) {
+          const row = rows[r];
+          const qText = (row[idxQ] || "").trim();
+          if (!qText) continue;
+
+          let parsedChoices = [];
+          let mostVotedLetters = [];
+
+          if (idxChoices > -1 && row[idxChoices]?.trim()) {
+            const res = parseChoicesPipeString(row[idxChoices].trim());
+            parsedChoices = res.parsedChoices;
+            mostVotedLetters = res.mostVotedLetters;
+          } else if (hasSeparateOptionCols) {
+            const optIndices = [
+              ["A", idxOptA],
+              ["B", idxOptB],
+              ["C", idxOptC],
+              ["D", idxOptD],
+              ["E", idxOptE],
+              ["F", idxOptF]
+            ];
+            optIndices.forEach(([letter, colIdx]) => {
+              if (colIdx > -1 && row[colIdx]?.trim()) {
+                parsedChoices.push({ letter, text: row[colIdx].trim() });
+              }
+            });
+          }
+
+          if (parsedChoices.length === 0) continue;
+
+          if (!detectedExamFromCsv && idxExam > -1 && row[idxExam]?.trim()) {
+            detectedExamFromCsv = row[idxExam].trim();
+          }
+
+          const rawId = idxNum > -1 && row[idxNum]?.trim() ? row[idxNum].trim() : "";
+          const numDigits = parseInt(rawId.replace(/\D/g, ""), 10);
+          const displayNum = isNaN(numDigits) ? r : numDigits;
+          const examPrefix = (detectedExamFromCsv || appState.selectedExam || "CARD").replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
+          const recordId = rawId && /[a-zA-Z]/.test(rawId)
+            ? rawId
+            : `${examPrefix}${String(displayNum).padStart(4, "0")}`;
+
+          let answerLetters = [];
+          if (idxAnswer > -1 && row[idxAnswer] && row[idxAnswer].trim()) {
+            answerLetters = row[idxAnswer].toUpperCase().replace(/[^A-H]/g, "").split("");
+          } else if (mostVotedLetters.length > 0) {
+            answerLetters = mostVotedLetters;
+          }
+
+          const multiCount = Math.max(detectMultiSelectCount(qText), answerLetters.length > 1 ? answerLetters.length : 1);
+          const domain = idxDomain > -1 && row[idxDomain]?.trim() ? row[idxDomain].trim() : "General Topics";
+
+          imported.push({
+            id: recordId,
+            num: displayNum,
+            domain,
+            multi: multiCount,
+            isSample: false,
+            question: qText,
+            choices: parsedChoices,
+            answer: answerLetters,
+            explanation: idxExp > -1 && row[idxExp]?.trim() ? row[idxExp].trim() : "",
+            trap: idxTrap > -1 && row[idxTrap]?.trim() ? row[idxTrap].trim() : "",
+            sourceUrl: idxSource > -1 && row[idxSource]?.trim() ? row[idxSource].trim() : ""
+          });
+        }
+
+        if (imported.length === 0) {
+          lastCsvError = "No valid rows found after header";
+          showToast("No valid questions could be parsed from that CSV.", "error");
+          return;
+        }
+
+        lastCsvError = "None";
+        appState.questions = imported;
+        appState.deckSource = "custom";
+        appState.currentBatch = 0;
+        appState.currentIndex = 0;
+        logStudyActivity("CSV Import", `Loaded ${imported.length} questions`);
+        savePersistedState();
+        closeCsvModal();
+        populateDomainFilterOptions();
+        populateBatchSelector();
+        updateHeaderTelemetry();
+        applyFilters();
+        renderExamSetupInfo();
+
+        const batchesCount = Math.ceil(imported.length / 25);
+        showToast(`Imported ${imported.length} questions across ${batchesCount} batches!`, "success");
+      } catch (err) {
+        console.error(err);
+        lastCsvError = err?.message || "CSV parse exception";
+        showToast("Failed to parse CSV. Check formatting and try again.", "error");
+      }
+    }
+
+    function clearLoadedDeckToEmpty() {
+      appState.questions = [];
+      appState.deckSource = "empty";
+      appState.currentBatch = 0;
+      appState.currentIndex = 0;
+      savePersistedState();
+      closeCsvModal();
+      populateDomainFilterOptions();
+      populateBatchSelector();
+      updateHeaderTelemetry();
+      applyFilters();
+      renderExamSetupInfo();
+      showToast("Cleared sample data. Ready for your CSV import.", "info");
+    }
+
+    function restoreStarterSamples() {
+      appState.questions = [...SAMPLE_STARTER_QUESTIONS];
+      appState.deckSource = "sample";
+      appState.currentBatch = 0;
+      appState.currentIndex = 0;
+      savePersistedState();
+      closeCsvModal();
+      populateDomainFilterOptions();
+      populateBatchSelector();
+      updateHeaderTelemetry();
+      applyFilters();
+      renderExamSetupInfo();
+      showToast("Loaded 3 starter sample cards.", "success");
+    }
+
+    /*************************************************************************
+     * 7B. ACTIVITY REPORT, MISSED SEARCH LINKS & HELP MODAL
+     *************************************************************************/
+    let resetStatsArmed = false;
+    let resetStatsTimer = null;
+
+    function openReportModal() {
+      resetStatsArmed = false;
+      const resetBtn = document.getElementById("resetStatsBtn");
+      resetBtn.textContent = "Reset Session Stats";
+      syncExamSelectors();
+
+      const masteredCount = Object.values(appState.statuses).filter(s => s === "mastered").length;
+      const reviewIds = Object.keys(appState.statuses).filter(id => appState.statuses[id] === "review");
+      const accPct = appState.totalAttempts > 0
+        ? Math.round((appState.totalCorrect / appState.totalAttempts) * 100)
+        : 0;
+
+      const grid = document.getElementById("reportStatsGrid");
+      grid.innerHTML = `
+        <div class="p-3 rounded-xl bg-[#0F172A] border border-[#334155]">
+          <div class="text-[10px] uppercase font-bold text-slate-400">Flashcard Accuracy</div>
+          <div class="text-xl font-mono font-extrabold text-[#62D84E] mt-0.5">${accPct}%</div>
+          <div class="text-[11px] text-slate-400">${appState.totalCorrect}/${appState.totalAttempts} hits</div>
+        </div>
+        <div class="p-3 rounded-xl bg-[#0F172A] border border-[#334155]">
+          <div class="text-[10px] uppercase font-bold text-slate-400">Current Streak</div>
+          <div class="text-xl font-mono font-extrabold text-amber-400 mt-0.5">🔥 ${appState.streak}</div>
+          <div class="text-[11px] text-slate-400">Consecutive hits</div>
+        </div>
+        <div class="p-3 rounded-xl bg-[#0F172A] border border-[#334155]">
+          <div class="text-[10px] uppercase font-bold text-slate-400">Mastered</div>
+          <div class="text-xl font-mono font-extrabold text-[#81B5A1] mt-0.5">${masteredCount}</div>
+          <div class="text-[11px] text-slate-400">of ${appState.questions.length} loaded</div>
+        </div>
+        <div class="p-3 rounded-xl bg-[#0F172A] border border-[#334155]">
+          <div class="text-[10px] uppercase font-bold text-slate-400">Needs Review</div>
+          <div class="text-xl font-mono font-extrabold text-amber-300 mt-0.5">${reviewIds.length}</div>
+          <div class="text-[11px] text-slate-400">${Object.keys(appState.missedLog).length} missed logged</div>
+        </div>
+      `;
+
+      renderReportMissedSearchList(reviewIds);
+
+      const nowStr = new Date().toLocaleString();
+      document.getElementById("reportTimestamp").textContent = nowStr;
+      document.getElementById("reportPreviewTextarea").value = buildStudyReportMarkdown(nowStr);
+      document.getElementById("reportModal").classList.remove("hidden");
+    }
+
+    function renderReportMissedSearchList(reviewIds) {
+      const container = document.getElementById("reportMissedSearchList");
+      container.innerHTML = "";
+
+      const candidates = [];
+      const seen = new Set();
+
+      if (appState.lastExamReport?.missed) {
+        appState.lastExamReport.missed.forEach(m => {
+          if (!seen.has(m.id)) {
+            seen.add(m.id);
+            candidates.push({ id: m.id, domain: m.domain, question: m.question });
+          }
+        });
+      }
+
+      Object.values(appState.missedLog || {}).forEach(m => {
+        if (!seen.has(m.id)) {
+          seen.add(m.id);
+          candidates.push({ id: m.id, domain: m.domain, question: m.question });
+        }
+      });
+
+      reviewIds.forEach(id => {
+        if (!seen.has(id)) {
+          const q = appState.questions.find(item => item.id === id);
+          if (q) {
+            seen.add(id);
+            candidates.push({ id: q.id, domain: q.domain, question: q.question });
+          }
+        }
+      });
+
+      if (candidates.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400">No missed or flagged items yet. Once you miss a question or flag one for review, quick Google search links will appear here.</p>`;
+        return;
+      }
+
+      candidates.slice(0, 12).forEach(item => {
+        const row = document.createElement("div");
+        row.className = "flex items-center justify-between gap-2 text-xs py-1 border-b border-slate-800 last:border-none";
+        row.innerHTML = `
+          <span class="text-slate-200 truncate"><strong class="font-mono text-amber-300">${escapeHtml(item.id)}</strong>: ${escapeHtml(item.question)}</span>
+          <button type="button" class="shrink-0 px-2 py-0.5 rounded bg-[#1E293B] hover:bg-slate-700 border border-[#62D84E]/40 text-[#62D84E] text-[11px] font-semibold transition">
+            🔍 Search
+          </button>
+        `;
+        row.querySelector("button").addEventListener("click", () => {
+          openGoogleTopicSearch(`${item.domain || ""} ${item.question}`, item.id);
+        });
+        container.appendChild(row);
+      });
+    }
+
+    function closeReportModal() {
+      document.getElementById("reportModal").classList.add("hidden");
+    }
+
+    function buildStudyReportMarkdown(timestampStr) {
+      const masteredCount = Object.values(appState.statuses).filter(s => s === "mastered").length;
+      const reviewIds = Object.keys(appState.statuses).filter(id => appState.statuses[id] === "review");
+      const accPct = appState.totalAttempts > 0
+        ? Math.round((appState.totalCorrect / appState.totalAttempts) * 100)
+        : 0;
+
+      const lines = [];
+      lines.push(`Here is my latest SNow Bunny Study Buddy (${appState.selectedExam}) study summary. Please help me review my weakest topics, explain the distractor traps on the questions I missed, and point me to official concepts to verify:`);
+      lines.push("");
+      lines.push("## 📊 SNow Bunny Study Buddy — Study Activity Report");
+      lines.push(`- **Generated:** ${timestampStr} | **Exam:** ${appState.selectedExam}`);
+      lines.push(`- **Active Mode / Batch:** ${appState.mode === "exam" ? "Mock Exam" : `Flashcards (Batch ${appState.currentBatch + 1})`} | Deck Size: ${appState.questions.length} cards`);
+      lines.push(`- **Flashcard Stats:** ${appState.totalCorrect}/${appState.totalAttempts} correct (${accPct}% accuracy) | Current Streak: ${appState.streak}`);
+      lines.push(`- **Progress:** ${masteredCount} Mastered | ${reviewIds.length} Flagged "Needs Review"`);
+
+      const combinedDomains = {};
+      Object.entries(appState.domainStats || {}).forEach(([dom, st]) => {
+        if (st.attempts > 0) {
+          combinedDomains[dom] = { correct: st.correct, total: st.attempts };
+        }
+      });
+      if (appState.lastExamReport?.domainStats) {
+        Object.entries(appState.lastExamReport.domainStats).forEach(([dom, st]) => {
+          if (st.total > 0) {
+            if (!combinedDomains[dom]) combinedDomains[dom] = { correct: 0, total: 0 };
+            combinedDomains[dom].correct += st.correct;
+            combinedDomains[dom].total += st.total;
+          }
+        });
+      }
+
+      const sortedDomains = Object.entries(combinedDomains)
+        .map(([name, st]) => ({ name, correct: st.correct, total: st.total, pct: Math.round((st.correct / st.total) * 100) }))
+        .sort((a, b) => a.pct - b.pct);
+
+      if (sortedDomains.length > 0) {
+        lines.push("");
+        lines.push("### 🎯 Topic Accuracy (Weakest First)");
+        sortedDomains.forEach(d => {
+          lines.push(`- **${d.name}:** ${d.pct}% (${d.correct}/${d.total})`);
+        });
+      }
+
+      if (appState.lastExamReport) {
+        const ex = appState.lastExamReport;
+        lines.push("");
+        lines.push(`### 📝 Latest Mock Exam Result (${ex.completedAt})`);
+        lines.push(`- **Score:** ${ex.pct}% (${ex.correct}/${ex.total}) — **${ex.passed ? "PASS" : "FAIL"}** | Time: ${ex.elapsedStr}`);
+        if (ex.missed && ex.missed.length > 0) {
+          lines.push(`- **Missed Exam Questions (${ex.missed.length}):**`);
+          ex.missed.slice(0, 20).forEach(m => {
+            lines.push(`  - **${m.id} [${m.domain}]**: "${m.question}" -> Picked: ${m.userPicked.join(", ")} | Key: ${m.correctAnswer.join(", ")}`);
+          });
+        }
+      }
+
+      const missedItems = Object.values(appState.missedLog || {});
+      if (missedItems.length > 0) {
+        lines.push("");
+        lines.push(`### 🚫 Missed Flashcard Questions (${missedItems.length})`);
+        missedItems.forEach(m => {
+          lines.push(`- **${m.id} [${m.domain}]**: "${m.question}" -> Picked: ${m.userPicked.join(", ")} | Key: ${m.correctAnswer.join(", ")}`);
+        });
+      }
+
+      if (reviewIds.length > 0) {
+        lines.push("");
+        lines.push(`### ⚡ Flagged "Needs Review" (${reviewIds.length})`);
+        reviewIds.forEach(id => {
+          const q = appState.questions.find(item => item.id === id);
+          if (q) {
+            lines.push(`- **${q.id} [${q.domain}]**: "${q.question}" (Key: ${q.answer.join(", ")})`);
+          }
+        });
+      }
+
+      return lines.join("\n");
+    }
+
+    function copyStudyReport() {
+      const textarea = document.getElementById("reportPreviewTextarea");
+      if (!textarea) return;
+      textarea.select();
+      textarea.setSelectionRange(0, textarea.value.length);
+
+      try {
+        const ok = document.execCommand("copy");
+        if (ok) {
+          showToast("Copied Study Report to clipboard!", "success");
+        } else {
+          showToast("Select and copy the report text manually (Ctrl/Cmd+C).", "warn");
+        }
+      } catch (err) {
+        console.warn("Clipboard copy failed:", err);
+        showToast("Select and copy the report text manually (Ctrl/Cmd+C).", "warn");
+      }
+    }
+
+    function handleResetStatsClick() {
+      const btn = document.getElementById("resetStatsBtn");
+      if (!resetStatsArmed) {
+        resetStatsArmed = true;
+        btn.textContent = "Click Again to Confirm Reset";
+        clearTimeout(resetStatsTimer);
+        resetStatsTimer = setTimeout(() => {
+          resetStatsArmed = false;
+          btn.textContent = "Reset Session Stats";
+        }, 4000);
+        return;
+      }
+
+      clearTimeout(resetStatsTimer);
+      resetStatsArmed = false;
+      appState.streak = 0;
+      appState.totalAttempts = 0;
+      appState.totalCorrect = 0;
+      appState.missedLog = {};
+      appState.domainStats = {};
+      appState.activityLog = [];
+      appState.lastExamReport = null;
+      savePersistedState();
+      updateHeaderTelemetry();
+      openReportModal();
+      showToast("Session stats cleared for a fresh study run.", "info");
+    }
+
+    function openHelpModal(initialTab = "walkthrough") {
+      syncExamSelectors();
+      switchHelpTab(initialTab);
+      document.getElementById("helpModal").classList.remove("hidden");
+    }
+
+    function closeHelpModal() {
+      document.getElementById("helpModal").classList.add("hidden");
+    }
+
+    function switchHelpTab(tabName) {
+      const isWalk = tabName === "walkthrough";
+      document.getElementById("helpPanelWalkthrough").classList.toggle("hidden", !isWalk);
+      document.getElementById("helpPanelFilesBugs").classList.toggle("hidden", isWalk);
+
+      document.getElementById("helpTabWalkthrough").className = isWalk
+        ? "px-4 py-2 rounded-t-xl text-xs font-bold bg-[#1E293B] text-[#62D84E] border-t border-x border-[#334155]"
+        : "px-4 py-2 rounded-t-xl text-xs font-semibold text-slate-300 hover:text-white";
+      document.getElementById("helpTabFilesBugs").className = !isWalk
+        ? "px-4 py-2 rounded-t-xl text-xs font-bold bg-[#1E293B] text-[#62D84E] border-t border-x border-[#334155]"
+        : "px-4 py-2 rounded-t-xl text-xs font-semibold text-slate-300 hover:text-white";
+    }
+
+    /*************************************************************************
+     * 8. UTILITIES & TOAST NOTIFICATIONS
+     *************************************************************************/
+    function arraysEqualIgnoreOrder(a, b) {
+      if (!a || !b || a.length !== b.length) return false;
+      const sa = [...a].sort();
+      const sb = [...b].sort();
+      return sa.every((val, i) => val === sb[i]);
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function escapeJsSingle(str) {
+      return `'${String(str || "")
+        .replace(/\\/g, "\\\\")
+        .replace(/'/g, "\\'")
+        .replace(/\r?\n/g, " ")}'`;
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      const styles = {
+        success: "bg-[#032D42] border-[#62D84E] text-white",
+        warn: "bg-[#1E293B] border-amber-400 text-amber-200",
+        error: "bg-[#1E293B] border-red-500 text-red-200",
+        info: "bg-[#1E293B] border-[#81B5A1] text-slate-100"
+      };
+      const icons = { success: "✅", warn: "⚡", error: "🚫", info: "ℹ️" };
+
+      toast.className = `toast-enter px-4 py-3 rounded-xl border shadow-2xl text-xs sm:text-sm font-semibold flex items-center gap-2.5 ${styles[type] || styles.info}`;
+      toast.innerHTML = `<span>${icons[type] || "ℹ️"}</span><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transition = "opacity 0.25s ease";
+        setTimeout(() => toast.remove(), 260);
+      }, 3600);
+    }
+
+    /*************************************************************************
+     * 9. INITIALIZATION
+     *************************************************************************/
+    window.addEventListener("DOMContentLoaded", () => {
+      loadPersistedState();
+      syncExamSelectors();
+      populateDomainFilterOptions();
+      populateBatchSelector();
+      updateHeaderTelemetry();
+      applyFilters();
+      renderExamSetupInfo();
+    });
+  </script>
+</body>
+</html>
