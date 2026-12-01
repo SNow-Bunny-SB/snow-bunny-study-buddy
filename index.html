@@ -132,8 +132,8 @@
   <!-- =========================================================
        UNIFIED NAVIGATION HEADER (Polaris Dark Workspace Style)
        ========================================================= -->
-  <header class="sticky top-0 z-40 bg-[#032D42] border-b border-[#1E3A5F] shadow-lg">
-    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+  <header id="appMainHeader" class="sticky top-0 z-40 bg-[#032D42] border-b border-[#1E3A5F] shadow-lg">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap xl:flex-nowrap items-center justify-between gap-2">
       
       <!-- Left: Brand + Exam Track Selector + All / Study Modules Filter Dropdown -->
       <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
@@ -209,7 +209,7 @@
             <div class="flex items-center gap-1.5 flex-wrap">
               <span class="font-bold text-sm sm:text-base tracking-tight text-white">SNow Bunny</span>
               <span class="font-semibold text-sm sm:text-base text-[#62D84E]">Study Buddy</span>
-              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-800/90 text-[#81B5A1] border border-[#1E3A5F]">Community Study Engine</span>
+              <span class="hidden 2xl:inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-800/90 text-[#81B5A1] border border-[#1E3A5F]">Community Study Engine</span>
             </div>
             <div class="text-[11px] text-[#81B5A1] hidden sm:block">Bring-Your-Own-Notes Flashcard &amp; Mock Exam Companion</div>
           </div>
@@ -274,7 +274,7 @@
       <nav class="flex items-center bg-[#07212F] p-1 rounded-xl border border-[#1E3A5F] order-3 lg:order-2 w-full lg:w-auto justify-center">
         <button id="tabFlashcards" onclick="switchMode('flashcards')" class="flex-1 lg:flex-none px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-[#62D84E] text-[#032D42] shadow">
           <span>🧠</span>
-          <span>Flashcards <span class="hidden sm:inline">(Batches of 25)</span></span>
+          <span>Flashcards <span class="hidden 2xl:inline">(Batches of 25)</span></span>
         </button>
         <button id="tabExam" onclick="switchMode('exam')" class="flex-1 lg:flex-none px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-slate-300 hover:text-white">
           <span>🎯</span>
@@ -337,7 +337,7 @@
       <div id="mobileDrawerBackdrop" onclick="toggleMobileDrawer(false)" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-40 lg:hidden"></div>
 
       <!-- LEFT PANEL: Record List Sidebar -->
-      <aside id="recordListSidebar" class="fixed lg:static inset-y-0 left-0 z-50 w-80 max-w-[88vw] lg:w-80 xl:w-96 bg-[#1E293B] border-r lg:border border-[#334155] lg:rounded-2xl shadow-2xl lg:shadow-xl flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 lg:h-[calc(100vh-115px)] lg:sticky lg:top-[84px]">
+      <aside id="recordListSidebar" class="fixed lg:static inset-y-0 left-0 z-50 w-80 max-w-[88vw] lg:w-80 xl:w-96 shrink-0 bg-[#1E293B] border-r lg:border border-[#334155] lg:rounded-2xl shadow-2xl lg:shadow-xl flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 lg:h-[calc(100vh-115px)] lg:sticky lg:top-[84px]">
         
         <!-- Sidebar Header -->
         <div class="p-3.5 border-b border-[#334155] bg-[#162032] lg:rounded-t-2xl">
@@ -736,7 +736,7 @@
         </div>
 
         <!-- Active Exam Right Sidebar: Grid/List Question Navigator -->
-        <aside class="w-full lg:w-80 xl:w-96 bg-[#1E293B] border border-[#334155] rounded-2xl shadow-xl flex flex-col lg:h-[calc(100vh-115px)] lg:sticky lg:top-[84px]">
+        <aside id="examNavigatorAside" class="w-full lg:w-80 xl:w-96 shrink-0 bg-[#1E293B] border border-[#334155] rounded-2xl shadow-xl flex flex-col lg:h-[calc(100vh-115px)] lg:sticky lg:top-[84px]">
           <div class="p-3.5 border-b border-[#334155] bg-[#162032] rounded-t-2xl flex items-center justify-between">
             <span class="text-xs font-bold uppercase tracking-wider text-[#81B5A1]">Question Navigator</span>
             <div class="flex items-center bg-[#0F172A] rounded-lg p-0.5 border border-[#334155] text-[11px]">
@@ -3381,6 +3381,29 @@ Rules: Format Choices separated by " | " like "A. ... | B. ... | C. ... | D. ...
     /*************************************************************************
      * 9. INITIALIZATION
      *************************************************************************/
+    function syncStickySidebarOffsets() {
+      const header = document.getElementById("appMainHeader");
+      const fcSidebar = document.getElementById("recordListSidebar");
+      const exSidebar = document.getElementById("examNavigatorAside");
+      if (!header) return;
+
+      const isDesktop = window.innerWidth >= 1024;
+      const headerHeight = header.offsetHeight || 68;
+      const topOffset = headerHeight + 16;
+      const maxHeight = `calc(100vh - ${topOffset + 16}px)`;
+
+      [fcSidebar, exSidebar].forEach(el => {
+        if (!el) return;
+        if (isDesktop) {
+          el.style.top = `${topOffset}px`;
+          el.style.height = maxHeight;
+        } else {
+          el.style.top = "";
+          el.style.height = "";
+        }
+      });
+    }
+
     window.addEventListener("DOMContentLoaded", () => {
       loadPersistedState();
       syncExamSelectors();
@@ -3389,6 +3412,14 @@ Rules: Format Choices separated by " | " like "A. ... | B. ... | C. ... | D. ...
       updateHeaderTelemetry();
       applyFilters();
       renderExamSetupInfo();
+      syncStickySidebarOffsets();
+      window.addEventListener("resize", syncStickySidebarOffsets);
+      if (typeof ResizeObserver !== "undefined") {
+        const headerEl = document.getElementById("appMainHeader");
+        if (headerEl) {
+          new ResizeObserver(syncStickySidebarOffsets).observe(headerEl);
+        }
+      }
     });
   </script>
 </body>
